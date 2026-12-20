@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect } from 'react'
 
 // ─── Kategori badge berdasarkan action ────────────────────────────────────────
 function getCategoryBadge(action) {
@@ -52,46 +52,59 @@ export default function ActivityLogsClient({ initialLogs, totalToday, totalWeek,
   const [filterRole, setFilterRole] = useState('')
   const [filterDate, setFilterDate] = useState('')
   const [search, setSearch] = useState('')
+  const [submittedSearch, setSubmittedSearch] = useState('')
   const [loading, setLoading] = useState(false)
 
-  const fetchLogs = useCallback(async (p, role, date, q) => {
-    setLoading(true)
-    try {
-      const params = new URLSearchParams({
-        page: p,
-        limit: PER_PAGE,
-        ...(role && { role }),
-        ...(date && { date }),
-        ...(q && { q }),
-      })
-      const res = await fetch(`/api/admin/activities?${params}`)
-      if (!res.ok) throw new Error('Fetch failed')
-      const data = await res.json()
-      setLogs(data.logs)
-      setTotal(data.total)
-    } catch (e) {
-      console.error('Failed to fetch activity logs:', e)
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
-  // Re-fetch whenever filter/page changes
+  // Fetch after state changes so filter updates issue one request with the latest values.
   useEffect(() => {
-    fetchLogs(page, filterRole, filterDate, search)
-  }, [page, filterRole, filterDate, fetchLogs]) // search triggered separately via form submit / debounce
+    let cancelled = false
+    const controller = new AbortController()
+    const params = new URLSearchParams({
+      page,
+      limit: PER_PAGE,
+      ...(filterRole && { role: filterRole }),
+      ...(filterDate && { date: filterDate }),
+      ...(submittedSearch && { q: submittedSearch }),
+    })
+
+    async function loadLogs() {
+      try {
+        const response = await fetch(`/api/admin/activities?${params}`, { signal: controller.signal })
+        if (!response.ok) throw new Error('Fetch failed')
+        const data = await response.json()
+        if (!cancelled) {
+          setLogs(data.logs)
+          setTotal(data.total)
+        }
+      } catch (error) {
+        if (!cancelled && error.name !== 'AbortError') console.error('Failed to fetch activity logs:', error)
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+
+    void loadLogs()
+    return () => {
+      cancelled = true
+      controller.abort()
+    }
+  }, [page, filterRole, filterDate, submittedSearch])
 
   function handleFilterChange(role, date) {
+    if (page === 1 && role === filterRole && date === filterDate) return
+    setLoading(true)
     setPage(1)
     setFilterRole(role)
     setFilterDate(date)
-    fetchLogs(1, role, date, search)
   }
 
   function handleSearch(e) {
     e.preventDefault()
+    const nextSearch = search.trim()
+    if (page === 1 && nextSearch === submittedSearch) return
+    setLoading(true)
     setPage(1)
-    fetchLogs(1, filterRole, filterDate, search)
+    setSubmittedSearch(nextSearch)
   }
 
   const totalPages = Math.ceil(total / PER_PAGE)
@@ -288,7 +301,7 @@ export default function ActivityLogsClient({ initialLogs, totalToday, totalWeek,
           </div>
           <div className="flex items-center gap-1.5">
             <button
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              onClick={() => { setLoading(true); setPage((p) => Math.max(1, p - 1)) }}
               disabled={page <= 1 || loading}
               className="px-3 py-1.5 bg-white border border-slate-200 rounded-lg font-medium shadow-sm disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-50 transition"
             >
@@ -310,7 +323,7 @@ export default function ActivityLogsClient({ initialLogs, totalToday, totalWeek,
               return (
                 <button
                   key={pageNum}
-                  onClick={() => setPage(pageNum)}
+                  onClick={() => { setLoading(true); setPage(pageNum) }}
                   disabled={loading}
                   className={`w-7 h-7 flex items-center justify-center rounded-lg text-xs font-semibold transition shadow-sm
                     ${page === pageNum
@@ -324,7 +337,7 @@ export default function ActivityLogsClient({ initialLogs, totalToday, totalWeek,
             })}
 
             <button
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              onClick={() => { setLoading(true); setPage((p) => Math.min(totalPages, p + 1)) }}
               disabled={page >= totalPages || loading}
               className="px-3 py-1.5 bg-white border border-slate-200 rounded-lg font-medium shadow-sm disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-50 transition"
             >

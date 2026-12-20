@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useMemo } from 'react'
 import { createUserAction } from './actions'
 import SearchableCombobox from './SearchableCombobox'
 import {
@@ -16,7 +16,7 @@ const ROLE_OPTIONS = [
   { value: 'admin-kelurahan', label: 'Admin Kelurahan (admin-kelurahan)' },
 ]
 
-export default function UserFormModal({ isOpen, onClose, onSuccess, websites = [] }) {
+export default function UserFormModal({ onClose, onSuccess, websites = [] }) {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -34,21 +34,6 @@ export default function UserFormModal({ isOpen, onClose, onSuccess, websites = [
     return getInstansiOptionsByRole(role)
   }, [role])
 
-  useEffect(() => {
-    if (isOpen) {
-      // Kosongkan semua field sebelum di-input
-      setName('')
-      setEmail('')
-      setPassword('')
-      setConfirmPassword('')
-      setRole('')
-      setInstansi('')
-      setAssignedWebsiteId('')
-      setPermissions([])
-      setErrorMessage('')
-    }
-  }, [isOpen])
-
   function handleRoleChange(newRole) {
     setRole(newRole)
     setInstansi('')
@@ -64,8 +49,6 @@ export default function UserFormModal({ isOpen, onClose, onSuccess, websites = [
       prev.includes(permId) ? prev.filter((p) => p !== permId) : [...prev, permId]
     )
   }
-
-  if (!isOpen) return null
 
   async function handleSubmit(e) {
     e.preventDefault()

@@ -1,4 +1,15 @@
 async function run() {
+  const sessionCookie = process.env.INSPECT_SESSION_COOKIE?.trim()
+  const targetUrl = process.env.INSPECT_TARGET_URL || 'http://localhost:3000/admin/network/1/content/hero-slider'
+  const parsedTargetUrl = new URL(targetUrl)
+
+  if (!sessionCookie) {
+    throw new Error('Set INSPECT_SESSION_COOKIE in your local environment before running this inspection script.')
+  }
+  if (!['localhost', '127.0.0.1'].includes(parsedTargetUrl.hostname)) {
+    throw new Error('This inspection script only accepts a local target URL.')
+  }
+
   const browserRes = await fetch('http://127.0.0.1:9222/json/version');
   const version = await browserRes.json();
   const ws = new WebSocket(version.webSocketDebuggerUrl);
@@ -42,12 +53,12 @@ async function run() {
   await tsend('Network.enable');
   await tsend('Network.setCookie', {
     name: 'session',
-    value: 'eyJhbGciOiJIUzI1NiJ9.eyJpZCI6IjAxMzQxYzNiLWU5MTktNDI0ZC05NTRlLWQ4MTcwMmFjYThhMiIsImVtYWlsIjoic3VwZXJhZG1pbkBkaXNrb21pbmZvLmdvLmlkIiwibmFtZSI6IlN1cGVyIEFkbWluIiwicm9sZSI6InN1cGVyLWFkbWluIiwiaWF0IjoxNzkxODU3OTMyLCJleHAiOjE3OTI0NjI3MzJ9.RAhzeXrdhgGu9NJffl17MEANPmkwBKx7rpk-ySXYsxE',
-    domain: 'localhost',
+    value: sessionCookie,
+    domain: parsedTargetUrl.hostname,
     path: '/'
   });
 
-  await tsend('Page.navigate', { url: 'http://localhost:3000/admin/network/1/content/hero-slider' });
+  await tsend('Page.navigate', { url: parsedTargetUrl.toString() });
   await new Promise((r) => setTimeout(r, 2500));
 
   const info = await tsend('Runtime.evaluate', {

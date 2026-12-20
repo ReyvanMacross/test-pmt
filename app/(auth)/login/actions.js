@@ -5,13 +5,14 @@ import { redirect } from 'next/navigation'
 import bcrypt from 'bcryptjs'
 import { query } from '@/lib/db'
 import { createSession, deleteSession } from '@/lib/auth'
+import { clearLoginRateLimit, isLoginRateLimited, recordFailedLogin } from '@/lib/login-rate-limit'
 
 // ─── LOGIN ACTION ────────────────────────────────────────────────────────────
 export async function loginAction(formData) {
-  const email = formData.get('email')?.trim()
+  const email = formData.get('email')?.trim().toLowerCase()
   const password = formData.get('password')
 
-  if (!email || !password) {
+  if (!email || email.length > 254 || typeof password !== 'string' || !password || password.length > 1024) {
     return { error: 'Email dan password wajib diisi.' }
   }
 
@@ -27,12 +28,18 @@ export async function loginAction(formData) {
     }
 
     const user = res.rows[0]
+    if (await isLoginRateLimited(email)) {
+      return { error: 'Email atau password salah. Silakan coba lagi.' }
+    }
 
     // Bandingkan password hash bcrypt
     const isPasswordValid = await bcrypt.compare(password, user.password)
     if (!isPasswordValid) {
+      await recordFailedLogin(email)
       return { error: 'Email atau password salah. Silakan coba lagi.' }
     }
+
+    await clearLoginRateLimit(email)
 
     // Catat session JWT ke cookie
     await createSession({

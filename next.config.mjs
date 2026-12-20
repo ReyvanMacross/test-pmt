@@ -2,7 +2,7 @@
 const nextConfig = {
   experimental: {
     serverActions: {
-      // Public document uploads allow up to 10 MB; leave room for multipart overhead.
+      // Covers content and file actions up to 5 MB. Large videos use signed Storage uploads.
       bodySizeLimit: '12mb',
     },
   },

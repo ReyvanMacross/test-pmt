@@ -43,9 +43,10 @@ const pool = new Pool({
 })
 
 const requiredTables = [
-  'users', 'websites', 'menu_items', 'contents', 'news_items', 'announcements',
+  'users', 'templates', 'websites', 'menu_items', 'contents', 'news_items', 'announcements',
   'innovations', 'agendas', 'services', 'gallery_albums', 'gallery_items',
-  'wilayah_profiles', 'activity_logs',
+  'wilayah_profiles', 'activity_logs', 'website_user_access', 'hero_slides',
+  'website_module_settings', 'login_rate_limits',
 ]
 
 async function main() {

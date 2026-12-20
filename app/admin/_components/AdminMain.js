@@ -5,7 +5,8 @@ import { usePathname } from 'next/navigation'
 
 export default function AdminMain({ children }) {
   const pathname = usePathname()
-  const [isLoading, setIsLoading] = useState(false)
+  const [loadingState, setLoadingState] = useState({ active: false, fromPath: '' })
+  const isLoading = loadingState.active && loadingState.fromPath === pathname
 
   useLayoutEffect(() => {
     // Use the document as the single scroll container across admin route changes.
@@ -16,10 +17,6 @@ export default function AdminMain({ children }) {
   }, [pathname])
 
   useEffect(() => {
-    setIsLoading(false)
-  }, [pathname])
-
-  useEffect(() => {
     let submitTimer
     let safetyTimer
     let submitObserver
@@ -27,7 +24,7 @@ export default function AdminMain({ children }) {
       window.clearTimeout(submitTimer)
       window.clearTimeout(safetyTimer)
       submitObserver?.disconnect()
-      setIsLoading(false)
+      setLoadingState({ active: false, fromPath: '' })
     }
 
     const onClick = (event) => {
@@ -35,11 +32,14 @@ export default function AdminMain({ children }) {
       if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
       if (link.target === '_blank' || link.hasAttribute('download')) return
       const target = new URL(link.href, window.location.href)
-      if (target.origin === window.location.origin && target.pathname !== window.location.pathname) setIsLoading(true)
+      if (target.origin === window.location.origin && target.pathname !== window.location.pathname) {
+        setLoadingState({ active: true, fromPath: window.location.pathname })
+        safetyTimer = window.setTimeout(stopLoading, 30000)
+      }
     }
 
     const onSubmit = (event) => {
-      setIsLoading(true)
+      setLoadingState({ active: true, fromPath: window.location.pathname })
       const submitter = event.submitter
       let observedBusy = Boolean(submitter?.disabled)
       if (submitter) {
@@ -61,7 +61,9 @@ export default function AdminMain({ children }) {
     return () => {
       document.removeEventListener('click', onClick, true)
       document.removeEventListener('submit', onSubmit, true)
-      stopLoading()
+      window.clearTimeout(submitTimer)
+      window.clearTimeout(safetyTimer)
+      submitObserver?.disconnect()
     }
   }, [])
 

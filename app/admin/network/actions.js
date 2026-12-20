@@ -2,10 +2,11 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { query } from '@/lib/db'
+import pool, { query } from '@/lib/db'
 import { getSession } from '@/lib/auth'
 import { getCurrentAdminAccess, hasAdminPermission } from '@/lib/admin-access'
 import { canManageWebsite } from '@/lib/website-access'
+import { removePortalFile } from '@/lib/storage'
 
 // Helper otorisasi website (termasuk yang sudah di-trash)
 async function authorizeWebsite(websiteId, session) {
@@ -247,36 +248,78 @@ export async function permanentDeleteWebsiteAction(formData) {
   const session = await getSession()
   if (!session) redirect('/login')
 
-  // Hanya super-admin yang bisa hapus permanen
-  if (session.role !== 'super-admin') {
+  const access = await getCurrentAdminAccess()
+  if (access?.role !== 'super-admin') {
     return { error: 'Hanya Super Administrator yang dapat menghapus website secara permanen.' }
   }
 
   const id = formData.get('id')
-
-  try {
-    const res = await query('SELECT name FROM websites WHERE id = $1', [id])
-    const websiteName = res.rows[0]?.name || 'Website'
-
-    // Hapus data terkait dulu (cascade manual jika FK tidak CASCADE)
-    // menu_items tidak punya kolom website_id, jadi skip (atau CASCADE otomatis)
-    await query('DELETE FROM activity_logs WHERE website_id = $1', [id])
-    await query('DELETE FROM gallery_items WHERE gallery_album_id IN (SELECT id FROM gallery_albums WHERE website_id = $1)', [id])
-    await query('DELETE FROM gallery_albums WHERE website_id = $1', [id])
-    await query('DELETE FROM news_items WHERE website_id = $1', [id])
-    await query('DELETE FROM contents WHERE website_id = $1', [id])
-    await query('DELETE FROM wilayah_profiles WHERE website_id = $1', [id])
-    await query('DELETE FROM websites WHERE id = $1', [id])
-
-    // Log ke activity_logs global (user level, tanpa website_id)
-    await query(
-      'INSERT INTO activity_logs (user_id, action, description) VALUES ($1, $2, $3)',
-      [session.id, 'permanent_delete_website', `Menghapus permanen website: ${websiteName} (id: ${id})`]
-    )
-  } catch (err) {
-    console.error('Error permanentDeleteWebsite:', err)
-    return { error: 'Gagal menghapus website secara permanen.' }
+  if (typeof id !== 'string' || !/^\d+$/.test(id)) {
+    return { error: 'ID website tidak valid.' }
   }
+
+  let websiteName = 'Website'
+  let storageReferences = []
+  const client = await pool.connect()
+  try {
+    await client.query('BEGIN')
+    const websiteResult = await client.query(
+      'SELECT id, name FROM websites WHERE id = $1 AND deleted_at IS NOT NULL FOR UPDATE',
+      [id]
+    )
+    const website = websiteResult.rows[0]
+    if (!website) throw new Error('Website tidak ditemukan di daftar sampah.')
+    websiteName = website.name || websiteName
+
+    const [galleryFiles, newsFiles, heroFiles, contentFiles, announcementFiles, innovationFiles] = await Promise.all([
+      client.query(
+        `SELECT gi.path AS reference
+         FROM gallery_items gi JOIN gallery_albums ga ON ga.id = gi.gallery_album_id
+         WHERE ga.website_id = $1`, [id]
+      ),
+      client.query('SELECT image AS reference FROM news_items WHERE website_id = $1 AND image IS NOT NULL', [id]),
+      client.query('SELECT image_path AS reference FROM hero_slides WHERE website_id = $1 AND image_path IS NOT NULL', [id]),
+      client.query('SELECT images, files, metadata FROM contents WHERE website_id = $1', [id]),
+      client.query('SELECT attachment_path AS reference FROM announcements WHERE website_id = $1 AND attachment_path IS NOT NULL', [id]),
+      client.query('SELECT cover_path AS reference FROM innovations WHERE website_id = $1 AND cover_path IS NOT NULL', [id]),
+    ])
+
+    storageReferences = [
+      ...galleryFiles.rows.map((row) => row.reference),
+      ...newsFiles.rows.map((row) => row.reference),
+      ...heroFiles.rows.map((row) => row.reference),
+      ...announcementFiles.rows.map((row) => row.reference),
+      ...innovationFiles.rows.map((row) => row.reference),
+      ...contentFiles.rows.flatMap((row) => [row.images, row.files, row.metadata]),
+    ]
+
+    // Foreign keys cascade content rows. Keep audit history; website_id is set NULL by its FK.
+    await client.query('DELETE FROM websites WHERE id = $1', [id])
+
+    await client.query(
+      'INSERT INTO activity_logs (user_id, action, description) VALUES ($1, $2, $3)',
+      [access.id, 'permanent_delete_website', `Menghapus permanen website: ${websiteName} (id: ${id})`]
+    )
+    await client.query('COMMIT')
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {})
+    console.error('Error permanentDeleteWebsite:', err.message)
+    return { error: 'Gagal menghapus website secara permanen.' }
+  } finally {
+    client.release()
+  }
+
+  const collectReferences = (value, references = []) => {
+    if (typeof value === 'string') references.push(value)
+    else if (Array.isArray(value)) value.forEach((entry) => collectReferences(entry, references))
+    else if (value && typeof value === 'object') Object.values(value).forEach((entry) => collectReferences(entry, references))
+    return references
+  }
+  const uniqueReferences = [...new Set(collectReferences(storageReferences).filter(Boolean))]
+  const cleanupResults = await Promise.allSettled(uniqueReferences.map((reference) => removePortalFile(reference)))
+  cleanupResults.forEach((result) => {
+    if (result.status === 'rejected') console.warn('Storage cleanup after website deletion failed:', result.reason?.message)
+  })
 
   revalidatePath('/admin/network')
   revalidatePath('/admin/network/trashed')

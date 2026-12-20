@@ -1,17 +1,14 @@
 import { NextResponse } from 'next/server'
 import { jwtVerify } from 'jose'
+import { getSessionSecretKey } from '@/lib/session-secret'
 
-const secretKey = new TextEncoder().encode(
-  process.env.SESSION_SECRET || 'diskominfo_secret_key_super_aman_minimal_32_karakter_ya'
-)
-
-export async function middleware(request) {
+export async function proxy(request) {
   const sessionCookie = request.cookies.get('session')?.value
   let user = null
 
   if (sessionCookie) {
     try {
-      const { payload } = await jwtVerify(sessionCookie, secretKey, {
+      const { payload } = await jwtVerify(sessionCookie, getSessionSecretKey(), {
         algorithms: ['HS256'],
       })
       user = payload
@@ -22,14 +19,12 @@ export async function middleware(request) {
 
   const { pathname } = request.nextUrl
 
-  // 1. Proteksi route /admin/* -> jika belum login, lempar ke /login
   if (pathname.startsWith('/admin') && !user) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
     return NextResponse.redirect(url)
   }
 
-  // 2. Jika sudah login tapi buka /login -> arahkan ke /admin/network (Kelola Website)
   if (pathname === '/login' && user) {
     const url = request.nextUrl.clone()
     url.pathname = '/admin/network'

@@ -41,11 +41,18 @@ Website yang dikelola dapat mencakup berbagai modul utama, seperti:
 - Log aktivitas untuk memantau perubahan yang dilakukan oleh pengguna atau admin.
 - Memudahkan audit dan pelacakan perubahan data sistem.
 
-## Status proyek
+## Database dan deployment
 
-> **Status:** area admin sedang dikembangkan dan beberapa bagian portal publik masih dalam proses penyempurnaan. Fitur utama manajemen website dan konten sudah mengarah pada kebutuhan portal multi-tenant Pemerintah Kota Bandung, namun halaman publik yang ditampilkan berdasarkan subdomain masih harus diverifikasi dan disempurnakan sesuai kebutuhan produksi.
+Skema database yang digunakan aplikasi dikelola melalui file berurutan di [`supabase/migrations`](./supabase/migrations). Panduan koneksi, migrasi, dan penyimpanan media ada di [`docs/panduan-laragon-supabase.md`](./docs/panduan-laragon-supabase.md) dan [`docs/supabase-storage-setup.md`](./docs/supabase-storage-setup.md).
 
-Tombol “Lihat” di daftar website belum sepenuhnya menjamin bahwa situs publik dapat dibuka pada seluruh kondisi lingkungan deployment.
+Sebelum deploy, isi environment server secara terpisah, termasuk `DATABASE_URL`, `SESSION_SECRET`, URL Supabase, dan service-role key Storage. Jangan commit `.env` atau seed development. Build lokal bukan bukti bahwa koneksi database produksi dan bucket Storage sudah benar; jalankan `npm run db:check` pada environment target sebelum menerima traffic.
+
+Perintah pemeriksaan source:
+
+```bash
+npm run lint
+npm run build
+```
 
 ## Teknologi
 

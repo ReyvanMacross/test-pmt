@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo } from 'react'
 import Link from 'next/link'
 import ConfirmModal from '@/app/admin/_components/ConfirmModal'
 import UserFormModal from './UserFormModal'
@@ -54,7 +54,6 @@ export default function UserTable({ initialUsers, currentUserId, trashedCount = 
 
   // Modal states
   const [isFormOpen, setIsFormOpen] = useState(false)
-  const [editingUser, setEditingUser] = useState(null)
 
   // Confirm delete modal state
   const [deleteModal, setDeleteModal] = useState({
@@ -70,10 +69,6 @@ export default function UserTable({ initialUsers, currentUserId, trashedCount = 
     message: '',
     type: 'info',
   })
-
-  useEffect(() => {
-    setUsers(initialUsers)
-  }, [initialUsers])
 
   // Filtered users by search
   const filteredUsers = useMemo(() => {
@@ -95,12 +90,6 @@ export default function UserTable({ initialUsers, currentUserId, trashedCount = 
   }, [filteredUsers, page])
 
   function handleOpenCreate() {
-    setEditingUser(null)
-    setIsFormOpen(true)
-  }
-
-  function handleOpenEdit(user) {
-    setEditingUser(user)
     setIsFormOpen(true)
   }
 
@@ -407,15 +396,14 @@ export default function UserTable({ initialUsers, currentUserId, trashedCount = 
       </div>
 
       {/* ── Form Modal Tambah User ────────────────────────────── */}
-      <UserFormModal
-        isOpen={isFormOpen}
+      {isFormOpen && <UserFormModal
         onClose={() => setIsFormOpen(false)}
         onSuccess={(msg) => {
           handleFormSuccess(msg)
           window.location.reload()
         }}
         websites={websites}
-      />
+      />}
 
       {/* ── Delete Confirmation Modal ─────────────────────────────────── */}
       <ConfirmModal

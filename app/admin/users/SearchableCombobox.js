@@ -12,15 +12,15 @@ export default function SearchableCombobox({
   error = null,
 }) {
   const [isOpen, setIsOpen] = useState(false)
-  const [searchTerm, setSearchTerm] = useState(value || '')
+  const [searchState, setSearchState] = useState({ value, term: value || '' })
+  const searchTerm = searchState.value === value ? searchState.term : value || ''
   const [highlightedIndex, setHighlightedIndex] = useState(0)
   const containerRef = useRef(null)
   const inputRef = useRef(null)
 
-  // Sync internal search term when prop value changes
-  useEffect(() => {
-    setSearchTerm(value || '')
-  }, [value])
+  function setSearchTerm(term) {
+    setSearchState({ value, term })
+  }
 
   // Filter options based on user typing
   const filteredOptions = useMemo(() => {
@@ -33,10 +33,7 @@ export default function SearchableCombobox({
     )
   }, [options, searchTerm])
 
-  // Reset highlight index when filtered options change
-  useEffect(() => {
-    setHighlightedIndex(0)
-  }, [filteredOptions])
+  const safeHighlightedIndex = Math.min(highlightedIndex, Math.max(filteredOptions.length - 1, 0))
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -45,7 +42,7 @@ export default function SearchableCombobox({
         setIsOpen(false)
         // Auto-correct or revert if input doesn't match an option
         if (value) {
-          setSearchTerm(value)
+          setSearchState({ value, term: value })
         }
       }
     }
@@ -56,7 +53,7 @@ export default function SearchableCombobox({
   function handleSelect(option) {
     if (!option) return
     onChange(option.value)
-    setSearchTerm(option.title)
+    setSearchState({ value: option.value, term: option.title })
     setIsOpen(false)
   }
 
@@ -82,7 +79,7 @@ export default function SearchableCombobox({
     } else if (e.key === 'Enter') {
       e.preventDefault()
       if (isOpen && filteredOptions.length > 0) {
-        handleSelect(filteredOptions[highlightedIndex] || filteredOptions[0])
+        handleSelect(filteredOptions[safeHighlightedIndex] || filteredOptions[0])
       } else if (!isOpen) {
         setIsOpen(true)
       }
@@ -119,6 +116,7 @@ export default function SearchableCombobox({
           value={searchTerm}
           onChange={(e) => {
             setSearchTerm(e.target.value)
+            setHighlightedIndex(0)
             setIsOpen(true)
           }}
           onFocus={() => setIsOpen(true)}
@@ -162,13 +160,13 @@ export default function SearchableCombobox({
           ) : (
             filteredOptions.map((opt, idx) => {
               const isSelected = opt.value === value
-              const isHighlighted = idx === highlightedIndex
+              const isHighlighted = idx === safeHighlightedIndex
 
               return (
                 <div
                   key={opt.value}
                   onClick={() => handleSelect(opt)}
-                  onMouseEnter={() => setHighlightedIndex(idx)}
+        onMouseEnter={() => setHighlightedIndex(idx)}
                   className={`px-3.5 py-2.5 cursor-pointer transition flex items-center justify-between text-xs ${
                     isSelected
                       ? 'bg-blue-50/70 text-blue-900'
