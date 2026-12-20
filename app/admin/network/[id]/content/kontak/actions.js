@@ -14,9 +14,6 @@ const fields = {
   whatsapp_phone: ['Nomor WhatsApp', 100],
   official_email: ['Email resmi', 255],
   google_maps_url: ['Link Google Maps', 2000],
-  instagram_username: ['Username Instagram', 255],
-  facebook_page_name: ['Nama halaman Facebook', 255],
-  youtube_channel_url: ['Link kanal YouTube', 2000],
 }
 
 async function authorize(websiteId) {
@@ -41,7 +38,7 @@ function readContact(formData) {
   if (contact.official_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.official_email)) {
     throw new Error('Format email resmi tidak valid.')
   }
-  for (const key of ['google_maps_url', 'youtube_channel_url']) {
+  for (const key of ['google_maps_url']) {
     const value = contact[key]
     if (!value) continue
     try {
@@ -71,7 +68,7 @@ export async function saveContactAction(websiteId, formData) {
       )
       await client.query(
         'INSERT INTO activity_logs (user_id, website_id, action, description) VALUES ($1, $2, $3, $4)',
-        [session.id, website.id, 'update_content', `${website.name}: memperbarui informasi kontak dan media sosial instansi.`]
+        [session.id, website.id, 'update_content', `${website.name}: memperbarui informasi kontak instansi.`]
       )
       await client.query('COMMIT')
     } catch (error) { await client.query('ROLLBACK'); throw error } finally { client.release() }

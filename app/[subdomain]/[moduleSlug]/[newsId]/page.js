@@ -1,7 +1,8 @@
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, Clock3, FileText, MapPin, Newspaper } from 'lucide-react'
-import { getKecamatanPortal, plainContent } from '@/lib/public-kecamatan'
+import { plainContent } from '@/lib/public-content'
+import { getPublicPortal } from '@/lib/public-portal'
 import { PortalFooter, PortalHeader } from '../../PortalChrome'
 import PublicPageHero from '../../PublicPageHero'
 
@@ -15,16 +16,17 @@ function localDateKey(date) { return `${date.getFullYear()}-${String(date.getMon
 
 export async function generateMetadata({ params }) {
   const { subdomain, moduleSlug, newsId } = await params
-  if (moduleSlug !== 'berita') return { title: 'Halaman tidak ditemukan' }
-  const portal = await getKecamatanPortal(subdomain)
+  if (!['berita', 'kabar-berita'].includes(moduleSlug)) return { title: 'Halaman tidak ditemukan' }
+  const portal = await getPublicPortal(subdomain)
   const article = portal?.news.find((item) => String(item.id) === String(newsId) && item.body)
   return article ? { title: `${article.title} — ${portal.website.name}`, description: article.excerpt || article.title, openGraph: { title: article.title, description: article.excerpt || article.title, images: article.image ? [article.image] : [] } } : { title: 'Berita tidak ditemukan' }
 }
 
 export default async function PublicNewsArticlePage({ params }) {
   const { subdomain, moduleSlug, newsId } = await params
-  if (moduleSlug !== 'berita') notFound()
-  const portal = await getKecamatanPortal(subdomain)
+  if (moduleSlug === 'berita') redirect(`/${subdomain}/kabar-berita/${newsId}`)
+  if (moduleSlug !== 'kabar-berita') notFound()
+  const portal = await getPublicPortal(subdomain)
   if (!portal || portal.moduleVisibility?.berita === false) notFound()
   const article = portal.news.find((item) => String(item.id) === String(newsId) && item.body)
   if (!article) notFound()
@@ -37,7 +39,7 @@ export default async function PublicNewsArticlePage({ params }) {
     <PortalHeader website={portal.website} profile={portal.profile} moduleVisibility={portal.moduleVisibility} announcements={portal.announcements}/>
     <PublicPageHero image={portal.contents.berita?.metadata?.page_hero_image?.url} eyebrow={article.category || 'Kabar Wilayah'} title={article.title} description={`${article.author || `Redaksi ${portal.website.name}`} · ${formatDate(article.published_at || article.created_at)}`}/>
     <main className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:grid-cols-12">
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-slate-500 lg:col-span-12"><Link href={`/${subdomain}`} className="hover:text-teal-700">Beranda</Link><span>/</span><Link href={`/${subdomain}/berita`} className="hover:text-teal-700">Kabar Berita</Link><span>/</span><span className="max-w-[45vw] truncate text-slate-700">Detail Berita</span></nav>
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-slate-500 lg:col-span-12"><Link href={`/${subdomain}`} className="hover:text-teal-700">Beranda</Link><span>/</span><Link href={`/${subdomain}/kabar-berita`} className="hover:text-teal-700">Kabar Berita</Link><span>/</span><span className="max-w-[45vw] truncate text-slate-700">Detail Berita</span></nav>
       <article className="min-w-0 space-y-7 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-8 lg:col-span-8">
         {article.image && <figure className="overflow-hidden rounded-2xl bg-slate-100"><img src={article.image} alt={article.title} className="max-h-[480px] w-full object-cover" referrerPolicy="no-referrer"/><figcaption className="px-4 py-3 text-xs text-slate-500">Dokumentasi: {article.title}</figcaption></figure>}
         {article.excerpt && <div className="rounded-2xl border-l-4 border-teal-600 bg-teal-50/70 p-5 text-sm font-semibold leading-7 text-slate-800 sm:text-base">{article.excerpt}</div>}

@@ -8,15 +8,15 @@ export function PortalHeader({ website, moduleVisibility = {}, announcements = [
   const base = `/${website.subdomain}`
   const isEnabled = (slug) => moduleVisibility[slug] !== false
   const links = [
-    { label: 'Layanan Publik', href: `${base}/layanan`, enabled: isEnabled('layanan') },
-    { label: 'Profil Wilayah', href: `${base}/profil`, enabled: isEnabled('profil') },
-    { label: 'Kabar Berita', href: `${base}/berita`, enabled: isEnabled('berita') },
+    { label: 'Layanan Publik', href: `${base}/layanan-publik`, enabled: isEnabled('layanan') },
+    { label: 'Profil Wilayah', href: `${base}/profil-wilayah`, enabled: isEnabled('profil') },
+    { label: 'Kabar Berita', href: `${base}/kabar-berita`, enabled: isEnabled('berita') },
     { label: 'Agenda Kegiatan', href: `${base}/agenda-kegiatan`, enabled: isEnabled('agenda-kegiatan') },
     { label: 'Program dan Kegiatan', href: `${base}/program-dan-kegiatan`, enabled: isEnabled('program-dan-kegiatan') },
-    { label: 'Inovasi Wilayah', href: `${base}/inovasi`, enabled: isEnabled('inovasi') },
-    { label: 'Galeri Foto', href: `${base}/galeri-gambar`, enabled: isEnabled('galeri-gambar') },
+    { label: 'Inovasi Wilayah', href: `${base}/inovasi-wilayah`, enabled: isEnabled('inovasi') },
+    { label: 'Galeri Foto', href: `${base}/galeri-foto`, enabled: isEnabled('galeri-gambar') },
     { label: 'Galeri Video', href: `${base}/galeri-video`, enabled: isEnabled('galeri-video') },
-    { label: 'Dokumen Resmi', href: `${base}/ppid`, enabled: isEnabled('ppid') },
+    { label: 'Dokumen Resmi', href: `${base}/dokumen-resmi`, enabled: isEnabled('ppid') },
     { label: 'Kontak', href: `${base}/kontak`, enabled: isEnabled('kontak') },
   ].filter((item) => item.enabled)
   const quickLinks = links.filter((item) => ['Beranda', 'Layanan Publik', 'Profil Wilayah', 'Kabar Berita', 'Dokumen Resmi', 'Kontak'].includes(item.label))
@@ -32,8 +32,7 @@ export function PortalHeader({ website, moduleVisibility = {}, announcements = [
         <span className="min-w-0"><strong className="block truncate text-[11px] font-extrabold uppercase tracking-wide sm:text-sm">{website.name}</strong><span className="block truncate text-[9px] font-semibold uppercase tracking-[.12em] text-slate-300 sm:text-[10px]">Pemerintah Kota Bandung</span></span>
       </Link>
       <DesktopPortalNav base={base} links={links} infoLinks={infoLinks}/>
-      {moduleVisibility.kontak !== false && <div className="hidden xl:block"><Link href={`${base}/kontak`} className="inline-flex shrink-0 items-center gap-2 rounded-full bg-teal-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-teal-500"><img src="/images/portal-warga.svg" alt="" className="h-4 w-4"/>Portal Warga</Link></div>}
-      <MobilePortalMenu website={website} links={mobileLinks} infoLinks={infoLinks} showContact={moduleVisibility.kontak !== false}/>
+      <MobilePortalMenu website={website} links={mobileLinks} infoLinks={infoLinks}/>
     </div>
   </header><OfficialAnnouncementPopup website={website} announcements={announcements} enabled={moduleVisibility.pengumuman !== false}/></>
 }

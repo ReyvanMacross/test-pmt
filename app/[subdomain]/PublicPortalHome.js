@@ -1,9 +1,12 @@
+'use client'
+
 import Link from 'next/link'
 import { ArrowRight, Bell, CalendarDays, Clock3, ContactRound, FileText, FolderTree, Image as ImageIcon, Info, Lightbulb, MapPin, ShieldCheck, UsersRound, Video, Home, ClipboardList, Landmark, BadgeCheck, TableProperties, LockKeyhole, CalendarClock, Clock4, TriangleAlert, Newspaper, Images, Network, Radio, Star, Phone } from 'lucide-react'
-import { contentIsFilled, plainContent } from '@/lib/public-kecamatan'
+import { plainContent } from '@/lib/public-content'
 import { sanitizeRichHtml } from '@/lib/rich-text'
 import { PortalFooter, PortalHeader } from './PortalChrome'
 import HeroSlider from './HeroSlider'
+import InstagramFeed from './InstagramFeed'
 
 function SectionTitle({ eyebrow, title, href, linkLabel = 'Lihat selengkapnya' }) {
   return <div className="mb-6 flex flex-wrap items-end justify-between gap-3"><div><span className="inline-flex rounded-md bg-teal-50 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[.15em] text-teal-700">{eyebrow}</span><h2 className="mt-2 text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">{title}</h2></div>{href && <Link href={href} className="inline-flex items-center gap-1 text-xs font-bold text-teal-700 hover:text-teal-900">{linkLabel}<ArrowRight className="h-3.5 w-3.5"/></Link>}</div>
@@ -36,7 +39,7 @@ function PublicModuleCards({ portal }) {
       slugs: ['profil'],
       archiveSlug: 'profil-visi-misi',
       title: 'Visi & Misi',
-      href: `${base}/profil#visi-misi`,
+      href: `${base}/profil-wilayah#visi-misi`,
       iconSlug: 'profil-pimpinan',
     },
     { slugs: ['program-dan-kegiatan'] },
@@ -58,10 +61,10 @@ function PublicModuleCards({ portal }) {
     const moduleEntry = slugs.map((slug) => moduleBySlug.get(slug)).find(Boolean)
     return moduleEntry ? [{ ...moduleEntry, ...(archiveSlug ? { slug: archiveSlug } : {}), ...(title ? { title } : {}), ...(href ? { href } : {}), ...(iconSlug ? { iconSlug } : {}) }] : []
   })
-  return <section id="arsip" className="bg-slate-50 px-5 py-14 sm:py-16 lg:px-10"><div className="mx-auto w-full max-w-[1440px]"><div className="mb-8 text-center"><span className="inline-flex rounded-md bg-teal-50 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[.15em] text-teal-700">Navigasi Portal</span><h2 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Arsip &amp; Modul Dokumen Resmi</h2><p className="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-slate-500">Akses cepat menuju seluruh dokumen resmi, struktur organisasi, dan layanan informasi publik terpadu.</p></div><div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">{visibleModules.map((module) => { const Icon = iconBySlug[module.iconSlug || module.slug] || FileText; return <Link key={module.slug} href={module.href || `${base}/${module.slug}`} className="group relative flex min-h-[152px] min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 transition-all duration-200 hover:-translate-y-1 hover:border-teal-400 hover:shadow-lg hover:shadow-slate-200/50"><span aria-hidden="true" className="absolute bottom-0 left-0 right-0 h-1 bg-teal-600 opacity-0 transition-opacity group-hover:opacity-100"/><span><span className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-teal-50 text-teal-700 transition-colors group-hover:bg-teal-600 group-hover:text-white"><Icon aria-hidden="true" className="h-5 w-5"/></span><span className="block text-sm font-bold leading-tight text-slate-900 transition-colors group-hover:text-teal-700">{titles[module.slug] || module.title}</span><span className="mt-1 block line-clamp-2 text-[11px] leading-relaxed text-slate-400">{descriptions[module.slug] || module.description}</span></span><span className="mt-4 flex items-center gap-1 text-xs font-bold text-teal-600">Akses menu <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1"/></span></Link>})}</div></div></section>
+  return <section id="arsip" className="bg-slate-50 px-5 py-14 sm:py-16 lg:px-10"><div className="mx-auto w-full max-w-[1440px]"><div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">{visibleModules.map((module) => { const Icon = iconBySlug[module.iconSlug || module.slug] || FileText; return <Link key={module.slug} href={module.href || `${base}/${module.slug}`} className="group relative flex min-h-[152px] min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 transition-all duration-200 hover:-translate-y-1 hover:border-teal-400 hover:shadow-lg hover:shadow-slate-200/50"><span aria-hidden="true" className="absolute bottom-0 left-0 right-0 h-1 bg-teal-600 opacity-0 transition-opacity group-hover:opacity-100"/><span><span className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-teal-50 text-teal-700 transition-colors group-hover:bg-teal-600 group-hover:text-white"><Icon aria-hidden="true" className="h-5 w-5"/></span></span></Link>})}</div></div></section>
 }
 
-export default function PublicKecamatanHome({ portal }) {
+export default function PublicPortalHome({ portal }) {
   const { website, profile, contents, news, announcements, agendas, services, innovations, heroSlides = [] } = portal
   const isModuleEnabled = (slug) => portal.moduleVisibility?.[slug] !== false
   const base = `/${website.subdomain}`
@@ -95,7 +98,8 @@ export default function PublicKecamatanHome({ portal }) {
 
     {isModuleEnabled('inovasi') && innovations.length > 0 && <section className="px-5 py-12 lg:px-10"><div className="mx-auto w-full max-w-[1440px]"><SectionTitle eyebrow="Gagasan & Layanan" title="Inovasi Wilayah" href={`${base}/inovasi`}/><div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{innovations.slice(0,3).map((item) => <article key={item.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white">{item.cover_path && <img src={item.cover_path} alt="" className="h-40 w-full object-cover" loading="lazy"/>}<div className="p-5"><h3 className="font-bold">{item.title}</h3><p className="mt-2 line-clamp-3 text-xs leading-relaxed text-slate-500">{plainContent(item.description)}</p>{item.launch_year && <p className="mt-3 text-[10px] font-bold text-teal-700">Diluncurkan {item.launch_year}</p>}</div></article>)}</div></div></section>}
 
-    <PublicModuleCards portal={portal}/>
+    {isModuleEnabled('media-sosial') && <InstagramFeed posts={portal.socialMedia?.instagramPosts || []} socialLinks={portal.socialMedia?.links || {}}/>}
+
     <PortalFooter website={website} profile={profile} moduleVisibility={portal.moduleVisibility}/>
   </div>
 }

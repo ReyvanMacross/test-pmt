@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -34,11 +35,21 @@ export default function GalleryAlbumClient({ website, initialAlbum, initialItems
   const [uploading, setUploading] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [pendingDelete, setPendingDelete] = useState(null)
+  const [previewPhoto, setPreviewPhoto] = useState(null)
   const [toast, setToast] = useState(null)
 
   useEffect(() => () => {
     if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current)
   }, [])
+
+  useEffect(() => {
+    if (!previewPhoto) return undefined
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKeyDown = (event) => { if (event.key === 'Escape') setPreviewPhoto(null) }
+    window.addEventListener('keydown', onKeyDown)
+    return () => { document.body.style.overflow = previousOverflow; window.removeEventListener('keydown', onKeyDown) }
+  }, [previewPhoto])
 
   function setSelectedFile(nextFile) {
     if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current)
@@ -155,9 +166,10 @@ export default function GalleryAlbumClient({ website, initialAlbum, initialItems
 
       <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
         <div className="border-b border-slate-100 pb-4"><h2 className="text-base font-bold text-slate-900">Isi Album ({items.length})</h2><p className="mt-1 text-xs text-slate-500">Daftar foto yang telah diunggah ke dalam album ini.</p></div>
-        {items.length ? <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">{items.map((item) => <article key={item.id} className="overflow-hidden rounded-xl border border-slate-200 bg-white"><div className="relative aspect-[4/3] bg-slate-100"><Image src={item.path} alt={item.name || ''} fill unoptimized sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" /></div><div className="flex items-start justify-between gap-3 p-4"><div className="min-w-0"><h3 className="truncate text-sm font-semibold text-slate-800">{item.name}</h3><p className="mt-1 text-xs text-slate-500">{formatDate(item.created_at)}</p>{item.description && <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-slate-600">{item.description}</p>}</div><button type="button" aria-label={`Hapus foto ${item.name}`} onClick={() => setPendingDelete(item)} className="shrink-0 rounded-lg border border-rose-200 p-2 text-rose-600 hover:bg-rose-50"><Trash2 className="h-4 w-4" /></button></div></article>)}</div> : <div className="flex min-h-44 flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/50 px-4 py-8 text-center"><span className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-slate-100 bg-white text-slate-300"><Camera className="h-5 w-5" /></span><p className="text-sm font-semibold text-slate-700">Belum ada item di album ini.</p><p className="mt-1 text-xs text-slate-400">Gunakan formulir di atas untuk mengunggah dokumentasi foto pertama.</p></div>}
+        {items.length ? <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">{items.map((item) => <article key={item.id} className="overflow-hidden rounded-xl border border-slate-200 bg-white"><button type="button" onClick={() => setPreviewPhoto(item)} aria-label={`Pratinjau foto ${item.name}`} className="relative block aspect-[4/3] w-full cursor-zoom-in bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"><Image src={item.path} alt={item.name || ''} fill unoptimized sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" /></button><div className="flex items-start justify-between gap-3 p-4"><div className="min-w-0"><h3 className="truncate text-sm font-semibold text-slate-800">{item.name}</h3><p className="mt-1 text-xs text-slate-500">{formatDate(item.created_at)}</p>{item.description && <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-slate-600">{item.description}</p>}</div><button type="button" aria-label={`Hapus foto ${item.name}`} onClick={() => setPendingDelete(item)} className="shrink-0 rounded-lg border border-rose-200 p-2 text-rose-600 hover:bg-rose-50"><Trash2 className="h-4 w-4" /></button></div></article>)}</div> : <div className="flex min-h-44 flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/50 px-4 py-8 text-center"><span className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-slate-100 bg-white text-slate-300"><Camera className="h-5 w-5" /></span><p className="text-sm font-semibold text-slate-700">Belum ada item di album ini.</p><p className="mt-1 text-xs text-slate-400">Gunakan formulir di atas untuk mengunggah dokumentasi foto pertama.</p></div>}
       </section>
 
+      {previewPhoto && createPortal(<div className="fixed inset-0 z-[1200] flex items-center justify-center bg-slate-950/80 p-2 backdrop-blur-sm sm:p-5" role="dialog" aria-modal="true" aria-label={`Pratinjau ${previewPhoto.name || 'foto'}`} onMouseDown={(event) => { if (event.target === event.currentTarget) setPreviewPhoto(null) }}><div className="flex h-[min(92dvh,900px)] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-[#08151d] shadow-2xl"><div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 px-4 py-3 text-white sm:px-5"><div className="min-w-0"><p className="truncate text-sm font-bold">{previewPhoto.name || 'Pratinjau foto'}</p><p className="mt-0.5 truncate text-[11px] text-slate-400">{album.title} · {formatDate(previewPhoto.created_at)}</p></div><button type="button" autoFocus onClick={() => setPreviewPhoto(null)} aria-label="Tutup pratinjau" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"><X className="h-5 w-5" /></button></div><div className="grid min-h-0 flex-1 place-items-center overflow-auto p-2 sm:p-4"><img src={previewPhoto.path} alt={previewPhoto.name || ''} className="block h-auto w-auto max-h-full max-w-full object-contain" /></div>{previewPhoto.description && <p className="max-h-24 shrink-0 overflow-y-auto border-t border-white/10 px-4 py-3 text-xs leading-relaxed text-slate-300 sm:px-5">{previewPhoto.description}</p>}</div></div>, document.body)}
       <ConfirmModal isOpen={Boolean(pendingDelete)} onClose={() => !deleting && setPendingDelete(null)} onConfirm={deletePhoto} title="Hapus foto?" message={`Foto “${pendingDelete?.name || ''}” akan dihapus dari album ini.`} confirmText="Hapus Foto" cancelText="Batal" loading={deleting} />
     </div>
   )

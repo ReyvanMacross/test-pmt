@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Konsep Beranda — Arsip &amp; Modul</title>
+    <style>
+         :root {
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+            color: #10202b;
+            background: #f6f8fa;
+            --accent: #087f78;
+            --soft: #e7f5f3;
+            --line: #dce5e9;
+            --navy: #071923;
+        }
+        
+        * {
+            box-sizing: border-box
+        }
+        
+        body {
+            margin: 0
+        }
+        /* Header */
+        
+        .top {
+            height: 68px;
+            background: var(--navy);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 max(5vw, 22px)
+        }
+        
+        .brand {
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: .04em
+        }
+        
+        .brand small {
+            display: block;
+            color: #b6c6ce;
+            font-size: 10px;
+            margin-top: 4px;
+            font-weight: 600
+        }
+        
+        .nav {
+            display: flex;
+            gap: 28px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #d3dce1
+        }
+        
+        .nav .active {
+            color: #55d6c8;
+            border-bottom: 2px solid #55d6c8;
+            padding: 25px 0
+        }
+        /* Hero */
+        
+        .portal {
+            padding: 54px 5vw 46px;
+            background: linear-gradient(135deg, #071923, #0d3440);
+            color: white;
+            position: relative;
+            overflow: hidden
+        }
+        
+        .portal:after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(105, 226, 211, .24) 1px, transparent 1px);
+            background-size: 24px 24px;
+            opacity: .55;
+            pointer-events: none
+        }
+        
+        .hero {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            max-width: 820px;
+            margin: auto
+        }
+        
+        .tag {
+            display: inline-flex;
+            border: 1px solid rgba(85, 214, 200, .45);
+            background: rgba(41, 153, 142, .18);
+            color: #8de9dd;
+            border-radius: 7px;
+            padding: 7px 12px;
+            font-size: 10px;
+            letter-spacing: .14em;
+            font-weight: 800;
+            text-transform: uppercase
+        }
+        
+        .hero h1 {
+            font-size: clamp(30px, 4vw, 52px);
+            line-height: 1.08;
+            margin: 19px 0 12px;
+            font-weight: 900;
+            letter-spacing: -.04em
+        }
+        
+        .hero p {
+            color: #d6e4e8;
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 0 auto;
+            max-width: 680px
+        }
+        
+        .search {
+            display: flex;
+            gap: 10px;
+            max-width: 580px;
+            margin: 25px auto 0;
+            padding: 7px;
+            background: rgba(3, 18, 26, .68);
+            border: 1px solid rgba(255, 255, 255, .2);
+            border-radius: 13px
+        }
+        
+        .search input {
+            flex: 1;
+            min-width: 0;
+            border: 0;
+            background: transparent;
+            color: #fff;
+            padding: 0 12px;
+            font-size: 13px;
+            outline: none
+        }
+        
+        .search button,
+        .pill {
+            border: 0;
+            background: #0b9c91;
+            color: white;
+            border-radius: 9px;
+            padding: 12px 18px;
+            font-weight: 800;
+            font-size: 12px;
+            cursor: pointer
+        }
+        /* Arsip & Modul */
+        
+        .section {
+            padding: 54px 5vw 34px;
+            background: #f6f8fa
+        }
+        
+        .wrap {
+            max-width: 1200px;
+            margin: auto
+        }
+        
+        .heading {
+            text-align: left;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 24px;
+            border-bottom: 1px solid var(--line);
+            padding-bottom: 20px
+        }
+        
+        .heading .eyebrow {
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: .15em;
+            text-transform: uppercase;
+            color: var(--accent)
+        }
+        
+        h2 {
+            font-size: clamp(24px, 3vw, 34px);
+            letter-spacing: -.035em;
+            margin: 9px 0;
+            color: #0d1b27
+        }
+        
+        .heading p {
+            font-size: 13px;
+            color: #71808c;
+            line-height: 1.7;
+            margin: 0;
+            max-width: 420px
+        }
+        
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px
+        }
+        
+        .group {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 20px
+        }
+        
+        .group-head {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #edf1f3
+        }
+        
+        .group-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            background: var(--soft);
+            color: var(--accent);
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            font-size: 13px
+        }
+        
+        .group-head strong {
+            font-size: 14px
+        }
+        
+        .group-head small {
+            display: block;
+            margin-top: 4px;
+            color: #87949d;
+            font-size: 11px
+        }
+        
+        .rows {
+            display: grid
+        }
+        
+        .row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 13px 2px;
+            border-bottom: 1px solid #f0f3f5;
+            text-decoration: none;
+            color: #253744;
+            font-size: 12px;
+            font-weight: 700
+        }
+        
+        .row:last-child {
+            border-bottom: 0
+        }
+        
+        .row:hover {
+            color: var(--accent)
+        }
+        
+        .row span:last-child {
+            color: var(--accent);
+            font-size: 17px
+        }
+        /* Section Instagram (Compact Split Card) */
+        
+        .instagram {
+            padding: 10px 5vw 64px;
+            background: #f6f8fa
+        }
+        
+        .insta-box {
+            max-width: 1200px;
+            margin: auto;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            background: #fff;
+            padding: 24px
+        }
+        
+        .insta-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px
+        }
+        
+        .insta-title {
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+        
+        .insta-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            color: #b24570;
+            background: #fff0f5;
+            flex-shrink: 0
+        }
+        
+        .insta-logo svg {
+            width: 22px;
+            height: 22px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.8
+        }
+        
+        .insta-title h2 {
+            font-size: 19px;
+            margin: 0
+        }
+        
+        .insta-title p {
+            margin: 3px 0 0;
+            font-size: 12px;
+            color: #71808c
+        }
+        
+        .embed-row {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px
+        }
+        
+        .embed-frame {
+            width: 100%;
+            max-width: 100%;
+            margin: auto;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: #fff;
+            overflow: hidden;
+            box-shadow: 0 6px 20px rgba(7, 25, 35, .05);
+        }
+        
+        .embed-frame .instagram-media {
+            margin: 0 !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            border: 0 !important;
+            box-shadow: none !important;
+        }
+        
+        .embed-copy {
+            max-width: 520px
+        }
+        
+        .insta-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 11px;
+            border-radius: 99px;
+            background: #fff;
+            border: 1px solid var(--line);
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 12px;
+        }
+        
+        .insta-badge .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent)
+        }
+        
+        .embed-copy h3 {
+            margin: 0 0 10px;
+            font-size: 22px;
+            line-height: 1.3;
+            color: #0d1b27;
+            letter-spacing: -.02em
+        }
+        
+        .embed-copy p {
+            margin: 0;
+            color: #5c6c78;
+            font-size: 13.5px;
+            line-height: 1.7
+        }
+        
+        .insta-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid var(--line);
+            font-size: 12px;
+            color: #657682;
+        }
+        
+        .insta-meta span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px
+        }
+        
+        .insta-meta b {
+            color: #20323d
+        }
+        
+        .embed-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px
+        }
+        
+        .follow {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--accent);
+            background: #fff;
+            font-weight: 800;
+            text-decoration: none;
+            border: 1px solid var(--line);
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 12px;
+            transition: opacity .15s, border-color .15s;
+        }
+        
+        .follow:hover {
+            border-color: var(--accent)
+        }
+        
+        .follow.primary {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent)
+        }
+        
+        .follow.primary:hover {
+            opacity: .9
+        }
+        /* Footer */
+        
+        .footer {
+            height: 90px;
+            background: #06141d;
+            color: #bac8ce;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 5vw;
+            font-size: 11px
+        }
+        
+        .footer b {
+            color: #fff
+        }
+        /* Theme Switcher */
+        
+        body.dinas {
+            --accent: #087fbd;
+            --soft: #edf7fc
+        }
+        
+        body.kelurahan {
+            --accent: #b56a14;
+            --soft: #fbf3e6
+        }
+        
+        body.kecamatan {
+            --accent: #087f78;
+            --soft: #e7f5f3
+        }
+        
+        .switch {
+            position: fixed;
+            right: 16px;
+            bottom: 16px;
+            z-index: 10;
+            background: #fff;
+            border: 1px solid var(--line);
+            padding: 9px 12px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px #0002;
+            font-size: 11px;
+            color: #40515c
+        }
+        
+        .switch select {
+            border: 0;
+            background: transparent;
+            color: #17323d;
+            font-weight: 800;
+            cursor: pointer
+        }
+        /* Responsive */
+        
+        @media(max-width:900px) {
+            .cards {
+                grid-template-columns: 1fr
+            }
+            .nav {
+                gap: 14px
+            }
+            .embed-row {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 14px;
+                padding: 0
+            }
+            .embed-frame {
+                max-width: 360px
+            }
+            .embed-copy {
+                max-width: 100%
+            }
+        }
+        
+        @media(max-width:560px) {
+            .top {
+                height: 60px
+            }
+            .nav {
+                display: none
+            }
+            .portal {
+                padding-top: 42px
+            }
+            .section {
+                padding-top: 40px
+            }
+            .heading {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 10px
+            }
+            .cards {
+                gap: 10px
+            }
+            .group {
+                padding: 16px
+            }
+            .insta-box {
+                padding: 16px
+            }
+            .insta-head {
+                align-items: flex-start;
+                flex-direction: column
+            }
+            .embed-row {
+                grid-template-columns: 1fr;
+                gap: 12px;
+                padding: 0
+            }
+            .footer {
+                height: auto;
+                min-height: 90px;
+                gap: 15px;
+                flex-wrap: wrap;
+                padding-top: 20px;
+                padding-bottom: 20px
+            }
+        }
+    </style>
+</head>
+
+<body class="kecamatan">
+    <header class="top">
+        <div class="brand">KOTA BANDUNG<small>PEMERINTAH KOTA BANDUNG</small></div>
+        <nav class="nav">
+            <span>Beranda</span>
+            <span>Layanan Publik</span>
+            <span>Profil Wilayah</span>
+            <span>Kabar &amp; Informasi</span>
+            <span>Dokumen Resmi</span>
+            <span>Kontak</span>
+        </nav>
+        <button class="pill">Portal Warga</button>
+    </header>
+
+    <section class="portal">
+        <div class="hero">
+            <span class="tag">Informasi Perangkat Daerah</span>
+            <h1>Portal Informasi dan Layanan Publik</h1>
+            <p>Temukan layanan, informasi wilayah, agenda, dan dokumen resmi dalam satu portal yang mudah diakses.</p>
+            <div class="search">
+                <input placeholder="Cari layanan, dokumen, atau informasi..." aria-label="Cari">
+                <button>Cari</button>
+            </div>
+        </div>
+    </section>
+
+    <main>
+        <section class="instagram">
+            <div class="insta-box">
+                <div class="insta-head">
+                    <div class="insta-title">
+                        <span class="insta-logo">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="18" cy="6" r=".8" fill="currentColor"/></svg>
+            </span>
+                        <div>
+                            <h2>Instagram Perangkat Daerah</h2>
+                            <p>Satu sorotan post terbaru dari akun resmi kami.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="embed-row">
+                    <div class="embed-frame">
+                        <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DgyfipZRM3i/" data-instgrm-version="14"></blockquote>
+                    </div>
+                    <div class="embed-frame">
+                        <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DgxUPxRMnUU/" data-instgrm-version="14"></blockquote>
+                    </div>
+                    <div class="embed-frame">
+                        <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DghWOvnE9-5/?img_index=1" data-instgrm-version="14"></blockquote>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <b>KOTA BANDUNG · PORTAL INFORMASI</b>
+        <span>Hak Cipta Dilindungi · Pemerintah Kota Bandung</span>
+    </footer>
+
+    <label class="switch">
+    Preview tema&nbsp;
+    <select id="theme">
+      <option value="kecamatan">Kecamatan · hijau</option>
+      <option value="dinas">Dinas · biru</option>
+      <option value="kelurahan">Kelurahan · kuning</option>
+    </select>
+  </label>
+
+    <script>
+        document.getElementById('theme').addEventListener('change', e => {
+            document.body.className = e.target.value;
+        });
+    </script>
+    <script async src="https://www.instagram.com/embed.js"></script>
+</body>
+
+</html>

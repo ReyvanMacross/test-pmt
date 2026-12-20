@@ -26,7 +26,7 @@ export default async function ContactManagementPage({ params }) {
 
   const contactResult = await query(
     `SELECT contact_address, operating_hours, office_phone, whatsapp_phone, official_email,
-            google_maps_url, instagram_username, facebook_page_name, youtube_channel_url
+            google_maps_url
      FROM wilayah_profiles WHERE website_id = $1 LIMIT 1`, [website.id]
   )
   const contact = contactResult.rows[0] || {}

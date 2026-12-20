@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { ArrowLeft, ArrowUpRight, BadgeCheck, FileText, Flag, House, MapPin, Ruler, UsersRound } from 'lucide-react'
-import { contentIsFilled, plainContent, getKecamatanPortal, getKecamatanWebsite } from '@/lib/public-kecamatan'
+import { contentIsFilled, plainContent } from '@/lib/public-content'
+import { getPublicPortal, getPublicWebsite } from '@/lib/public-portal'
 import { CONTENT_MODULES } from '@/lib/content-modules'
 import { PortalFooter, PortalHeader } from '../PortalChrome'
 import PublicPageHero from '../PublicPageHero'
@@ -16,8 +17,26 @@ import PublicGallery from './PublicGallery'
 import ServiceCatalog from './ServiceCatalog'
 import { PUBLIC_DOCUMENT_MODULES, PUBLIC_DOCUMENT_MODULE_SLUGS } from '@/lib/public-documents'
 import { sanitizeRichHtml } from '@/lib/rich-text'
+import { getPortalStorageObject } from '@/lib/storage'
 
 export const dynamic = 'force-dynamic'
+
+const LEGACY_PUBLIC_PATHS = {
+  layanan: 'layanan-publik',
+  profil: 'profil-wilayah',
+  berita: 'kabar-berita',
+  inovasi: 'inovasi-wilayah',
+  'galeri-gambar': 'galeri-foto',
+  ppid: 'dokumen-resmi',
+}
+const PUBLIC_PATH_MODULES = {
+  'layanan-publik': 'layanan',
+  'profil-wilayah': 'profil',
+  'kabar-berita': 'berita',
+  'inovasi-wilayah': 'inovasi',
+  'galeri-foto': 'galeri-gambar',
+  'dokumen-resmi': 'ppid',
+}
 
 function Panel({ children, className = '' }) { return <section className={`rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 ${className}`}>{children}</section> }
 function GoogleMap({ url, title }) {
@@ -123,28 +142,30 @@ function ModuleRecords({ slug, portal }) {
 export async function generateMetadata({ params }) {
   const { subdomain, moduleSlug } = await params
   try {
-    const website = await getKecamatanWebsite(subdomain)
+    const website = await getPublicWebsite(subdomain)
     const portalModule = CONTENT_MODULES.find((entry) => entry.slug === moduleSlug)
     return website && portalModule ? { title: `${portalModule.title} — ${website.name}` } : { title: 'Modul portal' }
   } catch { return { title: 'Modul portal — Pemerintah Kota Bandung' } }
 }
 
 export default async function PublicModulePage({ params }) {
-  const { subdomain, moduleSlug } = await params
-  const portal = await getKecamatanPortal(subdomain)
+  const { subdomain, moduleSlug: requestedModuleSlug } = await params
+  if (LEGACY_PUBLIC_PATHS[requestedModuleSlug]) redirect(`/${subdomain}/${LEGACY_PUBLIC_PATHS[requestedModuleSlug]}`)
+  const moduleSlug = PUBLIC_PATH_MODULES[requestedModuleSlug] || requestedModuleSlug
+  const portal = await getPublicPortal(subdomain)
   if (!portal) notFound()
   const profileSectionRoutes = {
     'profil-pimpinan': 'profil-pimpinan',
     'struktur-organisasi': 'struktur-organisasi',
   }
   if (profileSectionRoutes[moduleSlug] && portal.moduleVisibility?.[moduleSlug] !== false && portal.moduleVisibility?.profil !== false) {
-    redirect(`/${subdomain}/profil#${profileSectionRoutes[moduleSlug]}`)
+    redirect(`/${subdomain}/profil-wilayah#${profileSectionRoutes[moduleSlug]}`)
   }
   const portalModule = portal.modules.find((entry) => entry.slug === moduleSlug)
   if (!portalModule) notFound()
   if (moduleSlug === 'ppid') {
-    const documents = PUBLIC_DOCUMENT_MODULES
-      .filter((entry) => portal.moduleVisibility?.[entry.slug] !== false)
+    const rawDocuments = PUBLIC_DOCUMENT_MODULES
+      .filter((entry) => portal.moduleVisibility?.ppid !== false)
       .flatMap((entry) => {
         const content = portal.contents[entry.slug]
         const savedDocuments = Array.isArray(content?.metadata?.public_documents) ? content.metadata.public_documents : []
@@ -186,6 +207,28 @@ export default async function PublicModulePage({ params }) {
           externalUrl: content?.metadata?.external_url || null,
         }]
       })
+    const documents = await Promise.all(rawDocuments.map(async (document) => {
+      const attachment = document.attachments?.[0]
+      if (!attachment || Number(attachment.size) > 0 || attachment.source === 'drive') return document
+      let bucket = attachment.bucket
+      let objectPath = attachment.path
+      if ((!bucket || !objectPath) && attachment.url) {
+        try {
+          const url = new URL(attachment.url)
+          const match = url.pathname.match(/\/storage\/v1\/object\/public\/([^/]+)\/(.+)$/)
+          if (match) { bucket ||= decodeURIComponent(match[1]); objectPath ||= decodeURIComponent(match[2]) }
+        } catch {}
+      }
+      if (!bucket || !objectPath) return document
+      try {
+        const storageObject = await getPortalStorageObject(bucket, objectPath)
+        const size = Number(storageObject?.metadata?.size || storageObject?.metadata?.contentLength || 0)
+        return size > 0 ? { ...document, attachments: [{ ...attachment, bucket, path: objectPath, size }] } : document
+      } catch (error) {
+        console.warn('Could not read document size from storage:', error.message)
+        return document
+      }
+    }))
     const ppidContent = portal.contents.ppid
     const ppidIntroduction = portal.moduleVisibility.ppid !== false && contentIsFilled(ppidContent) ? {
       title: ppidContent.title || 'Profil PPID Pelaksana',

@@ -7,7 +7,7 @@ import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { Menu, X, ArrowUpRight, ChevronDown } from 'lucide-react'
 
-export default function MobilePortalMenu({ website, links, infoLinks = [], showContact = true }) {
+export default function MobilePortalMenu({ website, links, infoLinks = [] }) {
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
   const base = `/${website.subdomain}`
@@ -22,7 +22,6 @@ export default function MobilePortalMenu({ website, links, infoLinks = [], showC
   }, [open])
 
   return <div className="flex shrink-0 items-center gap-2 xl:hidden">
-    {showContact && <Link href={`${base}/kontak`} aria-label="Portal Warga" title="Portal Warga" className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-teal-600 text-white shadow-sm transition hover:bg-teal-500 sm:h-11 sm:w-11"><Image src="/images/portal-warga.svg" alt="" width={18} height={18}/></Link>}
     <button type="button" onClick={() => setOpen(true)} aria-label="Buka menu navigasi" aria-expanded={open} className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/5 text-white transition hover:bg-white/10 sm:h-11 sm:w-11">
       <Menu className="h-5 w-5"/>
     </button>

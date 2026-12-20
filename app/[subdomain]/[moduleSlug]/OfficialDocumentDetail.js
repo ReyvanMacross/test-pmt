@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { ArrowDownToLine, ArrowLeft, ArrowUpRight, ExternalLink, FileText } from 'lucide-react'
-import { plainContent } from '@/lib/public-kecamatan'
+import { plainContent } from '@/lib/public-content'
 
 function formatDate(value) {
   if (!value) return ''

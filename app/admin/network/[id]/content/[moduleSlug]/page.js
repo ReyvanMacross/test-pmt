@@ -19,8 +19,9 @@ export async function generateMetadata({ params }) {
     const res = await query('SELECT name FROM websites WHERE id = $1 AND deleted_at IS NULL LIMIT 1', [id])
     const websiteName = res.rows[0]?.name || 'Website'
 
-    const meta = CONTENT_MODULES.find((m) => m.slug === moduleSlug)
-    const title = meta ? meta.title : moduleSlug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+    const resolvedSlug = moduleSlug === 'dokumen-resmi' ? 'ppid' : moduleSlug
+    const meta = CONTENT_MODULES.find((m) => m.slug === resolvedSlug)
+    const title = resolvedSlug === 'ppid' ? 'Dokumen Resmi' : meta ? meta.title : resolvedSlug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
 
     return { title: `Edit Konten: ${title} - ${websiteName}` }
   } catch {
@@ -30,6 +31,9 @@ export async function generateMetadata({ params }) {
 
 export default async function EditModuleContentPage({ params }) {
   const { id, moduleSlug } = await params
+  const resolvedModuleSlug = moduleSlug === 'dokumen-resmi' ? 'ppid' : moduleSlug
+  if (PUBLIC_DOCUMENT_MODULES.has(moduleSlug) && moduleSlug !== 'ppid') redirect(`/admin/network/${id}/content/dokumen-resmi`)
+  if (moduleSlug === 'ppid') redirect(`/admin/network/${id}/content/dokumen-resmi`)
   if (REMOVED_MODULES.has(moduleSlug)) notFound()
   const session = await getSession()
   if (!session) redirect('/login')
@@ -54,11 +58,11 @@ export default async function EditModuleContentPage({ params }) {
   }
 
   // 2. Cari metadata modul dari CONTENT_MODULES (atau fallback jika slug kustom)
-  let moduleMeta = CONTENT_MODULES.find((m) => m.slug === moduleSlug)
+  let moduleMeta = CONTENT_MODULES.find((m) => m.slug === resolvedModuleSlug)
   if (!moduleMeta) {
     moduleMeta = {
-      slug: moduleSlug,
-      title: moduleSlug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+      slug: resolvedModuleSlug,
+      title: resolvedModuleSlug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
       category: 'berita',
       categoryLabel: 'Konten Website',
       actionType: 'Edit',
@@ -92,8 +96,18 @@ export default async function EditModuleContentPage({ params }) {
     console.error('Error fetching module content:', err)
   }
 
-  if (PUBLIC_DOCUMENT_MODULES.has(moduleMeta.slug)) {
-    initialContent.documents = getPublicDocumentsForAdmin(initialContent)
+  if (moduleMeta.slug === 'ppid') {
+    moduleMeta = { ...moduleMeta, title: 'Dokumen Resmi', description: 'Kelola semua dokumen resmi dan PPID dari satu halaman.' }
+    const allDocumentRows = await query(
+      `SELECT m.slug AS module_slug, c.title, c.body, c.images, c.files, c.metadata, c.updated_at
+       FROM contents c JOIN menu_items m ON c.menu_item_id = m.id
+       WHERE c.website_id = $1 AND m.slug = ANY($2::text[])`,
+      [id, [...PUBLIC_DOCUMENT_MODULES]]
+    )
+    initialContent.documents = allDocumentRows.rows.flatMap((row) =>
+      getPublicDocumentsForAdmin(row).map((document) => ({ ...document, module_slug: row.module_slug }))
+    )
+    initialContent.externalPortalUrl = allDocumentRows.rows.find((row) => row.module_slug === 'ppid-utama')?.metadata?.external_url || ''
     return <PublicDocumentManager website={website} moduleMeta={moduleMeta} initialContent={initialContent}/>
   }
 

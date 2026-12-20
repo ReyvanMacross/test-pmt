@@ -1,9 +1,10 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import Link from 'next/link'
-import { ArrowDownToLine, ArrowUpRight, ExternalLink, FileText, Search } from 'lucide-react'
-import { PUBLIC_DOCUMENT_CATEGORIES } from '@/lib/public-documents'
+import { ArrowDownToLine, ArrowUpRight, ExternalLink, Eye, FileText, Search, X } from 'lucide-react'
+import { getDocumentPreviewUrl, PUBLIC_DOCUMENT_CATEGORIES } from '@/lib/public-documents'
 
 const categoryStyles = {
   dip: 'border-sky-200 bg-sky-50 text-sky-700',
@@ -31,12 +32,14 @@ function fileLabel(file) {
 
 function formatFileSize(size) {
   if (!Number.isFinite(Number(size)) || Number(size) <= 0) return ''
-  return `${(Number(size) / 1024 / 1024).toFixed(1)} MB`
+  const bytes = Number(size)
+  return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`
 }
 
-function DocumentCard({ document, subdomain }) {
+function DocumentCard({ document, subdomain, onPreview }) {
   const file = document.attachments?.[0]
   const fileUrl = file?.url || file?.path
+  const previewUrl = file ? getDocumentPreviewUrl(file) : ''
   const detailHref = `/${subdomain}/${document.slug}`
   const external = document.externalUrl
 
@@ -48,7 +51,7 @@ function DocumentCard({ document, subdomain }) {
     </div>
     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
       <span className="text-[9px] text-slate-400">{formatUpdatedAt(document.updatedAt)}</span>
-      {fileUrl ? <a href={fileUrl} target="_blank" rel="noreferrer" download={file?.name || undefined} className="inline-flex items-center gap-1.5 rounded-lg bg-teal-50 px-3 py-2 text-[10px] font-bold text-teal-700 transition hover:bg-teal-600 hover:text-white"><ArrowDownToLine className="h-3.5 w-3.5"/>Unduh</a> : external ? <a href={external} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg bg-violet-50 px-3 py-2 text-[10px] font-bold text-violet-700 transition hover:bg-violet-600 hover:text-white">Kunjungi Portal <ExternalLink className="h-3.5 w-3.5"/></a> : <Link href={detailHref} className="inline-flex items-center gap-1 text-[10px] font-bold text-teal-700 hover:text-teal-900">Lihat rincian <ArrowUpRight className="h-3.5 w-3.5"/></Link>}
+      {fileUrl ? <div className="flex flex-wrap gap-2">{previewUrl && <button type="button" onClick={() => onPreview({ document, previewUrl })} className="inline-flex items-center gap-1.5 rounded-lg border border-teal-200 bg-white px-3 py-2 text-[10px] font-bold text-teal-700 transition hover:bg-teal-50"><Eye className="h-3.5 w-3.5"/>Pratinjau</button>}<a href={fileUrl} target="_blank" rel="noreferrer" download={file?.source === 'drive' ? undefined : file?.name || undefined} className="inline-flex items-center gap-1.5 rounded-lg bg-teal-50 px-3 py-2 text-[10px] font-bold text-teal-700 transition hover:bg-teal-600 hover:text-white">{file?.source === 'drive' ? <>Buka Drive <ExternalLink className="h-3.5 w-3.5"/></> : <><ArrowDownToLine className="h-3.5 w-3.5"/>Unduh</>}</a></div> : external ? <a href={external} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg bg-violet-50 px-3 py-2 text-[10px] font-bold text-violet-700 transition hover:bg-violet-600 hover:text-white">Kunjungi Portal <ExternalLink className="h-3.5 w-3.5"/></a> : <Link href={detailHref} className="inline-flex items-center gap-1 text-[10px] font-bold text-teal-700 hover:text-teal-900">Lihat rincian <ArrowUpRight className="h-3.5 w-3.5"/></Link>}
     </div>
   </article>
 }
@@ -56,6 +59,18 @@ function DocumentCard({ document, subdomain }) {
 export default function OfficialDocumentsArchive({ subdomain, documents, ppidIntroduction }) {
   const [activeCategory, setActiveCategory] = useState('semua')
   const [search, setSearch] = useState('')
+  const [activePreview, setActivePreview] = useState(null)
+  useEffect(() => {
+    if (!activePreview) return undefined
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    function closeOnEscape(event) { if (event.key === 'Escape') setActivePreview(null) }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [activePreview])
   const visibleDocuments = useMemo(() => {
     const normalizedSearch = search.trim().toLocaleLowerCase('id-ID')
     return documents.filter((document) => {
@@ -77,7 +92,8 @@ export default function OfficialDocumentsArchive({ subdomain, documents, ppidInt
         <p className="text-[11px] text-slate-500" aria-live="polite">Menampilkan {visibleDocuments.length} dari {documents.length} dokumen</p>
       </section>
 
-      {visibleDocuments.length ? <section aria-label="Daftar dokumen" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{visibleDocuments.map((document) => <DocumentCard key={document.key || document.slug} document={document} subdomain={subdomain}/>)}</section> : <section className="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-12 text-center"><FileText className="mx-auto h-8 w-8 text-slate-300"/><h2 className="mt-3 font-bold text-slate-800">Dokumen belum tersedia</h2><p className="mx-auto mt-1 max-w-lg text-xs leading-relaxed text-slate-500">{search ? 'Tidak ada dokumen yang sesuai dengan pencarian ini.' : 'Belum ada dokumen pada kategori ini. Informasi akan ditampilkan setelah diperbarui melalui Kelola Konten.'}</p></section>}
+      {visibleDocuments.length ? <section aria-label="Daftar dokumen" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{visibleDocuments.map((document) => <DocumentCard key={document.key || document.slug} document={document} subdomain={subdomain} onPreview={setActivePreview}/>)}</section> : <section className="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-12 text-center"><FileText className="mx-auto h-8 w-8 text-slate-300"/><h2 className="mt-3 font-bold text-slate-800">Dokumen belum tersedia</h2><p className="mx-auto mt-1 max-w-lg text-xs leading-relaxed text-slate-500">{search ? 'Tidak ada dokumen yang sesuai dengan pencarian ini.' : 'Belum ada dokumen pada kategori ini. Informasi akan ditampilkan setelah diperbarui melalui Kelola Konten.'}</p></section>}
     </main>
+    {activePreview && createPortal(<div className="fixed inset-0 z-[1200] flex items-center justify-center bg-slate-950/75 p-2 backdrop-blur-md sm:p-5" role="dialog" aria-modal="true" aria-label={`Pratinjau ${activePreview.document.title}`} onMouseDown={(event) => { if (event.target === event.currentTarget) setActivePreview(null) }}><div className="flex h-[min(92dvh,900px)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-white shadow-2xl"><div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:px-5"><div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-wider text-teal-700">Pratinjau dokumen</p><h3 className="truncate text-sm font-bold text-slate-900">{activePreview.document.title}</h3></div><button type="button" autoFocus onClick={() => setActivePreview(null)} aria-label="Tutup pratinjau" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200"><X className="h-5 w-5"/></button></div><div className="hidden min-h-0 flex-1 md:block"><iframe key={`${activePreview.document.key || activePreview.document.slug}:${activePreview.previewUrl}`} title={`Pratinjau ${activePreview.document.title}`} src={activePreview.previewUrl} className="h-full w-full bg-slate-100"/></div><div className="flex flex-1 flex-col items-center justify-center gap-4 bg-slate-50 p-6 text-center md:hidden"><FileText className="h-10 w-10 text-teal-700"/><div><p className="font-bold text-slate-800">Buka dokumen untuk melihat PDF</p><p className="mt-1 max-w-sm text-xs leading-relaxed text-slate-500">Chrome mobile dapat memblokir pembaca PDF di dalam iframe. Dokumen akan dibuka langsung agar bisa dibaca dan diperbesar.</p></div><a href={activePreview.previewUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-teal-700 px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-teal-800">Buka PDF</a></div></div></div>, document.body)}
   </>
 }

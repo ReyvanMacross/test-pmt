@@ -86,7 +86,7 @@ export default async function ContentManagementPage({ params }) {
   try {
     const contactResult = await query(
       `SELECT contact_address, operating_hours, office_phone, whatsapp_phone, official_email,
-              google_maps_url, instagram_username, facebook_page_name, youtube_channel_url
+              google_maps_url
        FROM wilayah_profiles WHERE website_id = $1 LIMIT 1`,
       [id]
     )
@@ -95,6 +95,24 @@ export default async function ContentManagementPage({ params }) {
     existingContentsMap.kontak = { ...existingContentsMap.kontak, has_content: hasContact }
   } catch (err) {
     console.error('Error fetching contact profile status:', err)
+  }
+
+  try {
+    const socialResult = await query(
+      `SELECT c.metadata FROM contents c JOIN menu_items m ON c.menu_item_id = m.id
+       WHERE c.website_id = $1 AND m.slug = 'media-sosial' LIMIT 1`, [id]
+    )
+    const metadata = socialResult.rows[0]?.metadata || {}
+    const profile = await query(`SELECT instagram_username, facebook_page_name, youtube_channel_url FROM wilayah_profiles WHERE website_id = $1 LIMIT 1`, [id])
+    const legacy = profile.rows[0] || {}
+    const links = metadata.social_links || {}
+    const posts = Array.isArray(metadata.instagram_posts) ? metadata.instagram_posts : []
+    existingContentsMap['media-sosial'] = {
+      has_content: Boolean(links.instagram || links.facebook || links.tiktok || links.youtube || posts.some(Boolean)
+        || legacy.instagram_username || legacy.facebook_page_name || legacy.youtube_channel_url),
+    }
+  } catch (err) {
+    console.error('Error fetching social media status:', err)
   }
 
   try {

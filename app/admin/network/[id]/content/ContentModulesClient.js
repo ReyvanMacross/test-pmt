@@ -5,6 +5,16 @@ import Link from 'next/link'
 import { CONTENT_MODULES } from '@/lib/content-modules'
 import { saveModuleContentAction, setWebsiteModuleVisibilityAction } from './actions'
 
+const DOCUMENT_MODULE_SLUGS = new Set([
+  'ppid', 'ppid-utama', 'daftar-informasi-publik', 'daftar-informasi-dikecualikan',
+  'informasi-wajib-berkala', 'informasi-tersedia-setiap-saat', 'informasi-serta-merta',
+])
+const ADMIN_MODULES = CONTENT_MODULES
+  .filter((module) => !DOCUMENT_MODULE_SLUGS.has(module.slug) || module.slug === 'ppid')
+  .map((module) => module.slug === 'ppid'
+    ? { ...module, title: 'Dokumen Resmi', description: 'Kelola semua kategori dokumen resmi dan PPID dari satu halaman.' }
+    : module)
+
 // ─── SVG Ikon untuk setiap modul ──────────────────────────────────────────────
 function ModuleIcon({ name }) {
   switch (name) {
@@ -172,12 +182,12 @@ export default function ContentModulesClient({ website, existingContents = {}, i
   }
 
   // Total modul
-  const enabledModules = CONTENT_MODULES.filter((module) => moduleVisibility[module.slug])
+  const enabledModules = ADMIN_MODULES.filter((module) => moduleVisibility[module.slug])
   const totalModules = enabledModules.length
 
   // Status Sinkronisasi: Hitung modul unik yang sudah diinput/diedit (default 0 jika belum ada yang diinput)
   const filledCount = useMemo(() => {
-    return CONTENT_MODULES.filter((module) => moduleVisibility[module.slug] && isModuleFilled(contentMap[module.slug])).length
+    return ADMIN_MODULES.filter((module) => moduleVisibility[module.slug] && isModuleFilled(contentMap[module.slug])).length
   }, [contentMap, moduleVisibility])
 
   const completionPercent = totalModules > 0 ? Math.min(100, Math.round((filledCount / totalModules) * 100)) : 0
@@ -185,7 +195,7 @@ export default function ContentModulesClient({ website, existingContents = {}, i
 
   // Filter modules berdasarkan kategori & search
   const filteredModules = useMemo(() => {
-    let list = CONTENT_MODULES
+    let list = ADMIN_MODULES
     if (currentCategory !== 'all') {
       list = list.filter((m) => m.category === currentCategory)
     }
@@ -202,9 +212,9 @@ export default function ContentModulesClient({ website, existingContents = {}, i
   }, [currentCategory, search])
 
   // Hitung jumlah modul per kategori tab
-  const countUtama = CONTENT_MODULES.filter((m) => m.category === 'utama').length
-  const countPpid = CONTENT_MODULES.filter((m) => m.category === 'ppid').length
-  const countBerita = CONTENT_MODULES.filter((m) => m.category === 'berita').length
+  const countUtama = ADMIN_MODULES.filter((m) => m.category === 'utama').length
+  const countPpid = ADMIN_MODULES.filter((m) => m.category === 'ppid').length
+  const countBerita = ADMIN_MODULES.filter((m) => m.category === 'berita').length
 
   function handleOpenModal(mod) {
     setActiveModalModule(mod)
@@ -377,7 +387,7 @@ export default function ContentModulesClient({ website, existingContents = {}, i
                 : 'text-slate-600 hover:text-slate-900 hover:bg-white/60 font-medium'
             }`}
           >
-            Semua Modul ({CONTENT_MODULES.length})
+            Semua Modul ({ADMIN_MODULES.length})
           </button>
           <button
             type="button"
@@ -419,7 +429,7 @@ export default function ContentModulesClient({ website, existingContents = {}, i
       <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
         <div className="mb-4 flex flex-col gap-1 rounded-lg border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-900 sm:flex-row sm:items-center sm:justify-between">
           <span><strong>Modul yang ditampilkan:</strong> pilih modul yang dipakai website ini. Modul tersembunyi tidak tampil di halaman publik, navigasi, atau arsip. Perubahan tersimpan otomatis.</span>
-          <span className="shrink-0 font-semibold">{enabledModules.length} aktif · {CONTENT_MODULES.length - enabledModules.length} disembunyikan</span>
+          <span className="shrink-0 font-semibold">{enabledModules.length} aktif · {ADMIN_MODULES.length - enabledModules.length} disembunyikan</span>
         </div>
         {!moduleVisibilityReady && <p role="alert" className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">Pengaturan belum tersedia di database. Jalankan migration <code>202610130001_website_module_visibility.sql</code> pada Laragon dan Supabase untuk mengaktifkannya.</p>}
         {visibilityError && <p role="alert" className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{visibilityError}</p>}
@@ -480,7 +490,7 @@ export default function ContentModulesClient({ website, existingContents = {}, i
                       <span className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${isEnabled ? 'bg-emerald-500' : 'bg-slate-400'}`}><span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-transform ${isEnabled ? 'translate-x-4' : 'translate-x-0.5'}`}/></span>
                       {mod.slug === 'hero-slider' ? 'Selalu aktif' : visibilitySaving === mod.slug ? 'Menyimpan…' : isEnabled ? 'Tampil' : 'Disembunyikan'}
                     </button>
-                    {mod.actionType === 'Edit' || ['hero-slider', 'berita', 'galeri-gambar', 'galeri-video', 'pengumuman', 'inovasi', 'agenda-kegiatan', 'layanan'].includes(mod.slug) ? (
+                    {mod.actionType === 'Edit' || ['hero-slider', 'berita', 'galeri-gambar', 'galeri-video', 'pengumuman', 'inovasi', 'agenda-kegiatan', 'layanan', 'media-sosial'].includes(mod.slug) ? (
                     <Link
                       href={
                           mod.slug === 'hero-slider'
@@ -497,6 +507,10 @@ export default function ContentModulesClient({ website, existingContents = {}, i
                                     ? `/admin/network/${website.id}/content/inovasi`
                                     : mod.slug === 'agenda-kegiatan'
                                       ? `/admin/network/${website.id}/content/agenda-kegiatan`
+                                      : mod.slug === 'media-sosial'
+                                        ? `/admin/network/${website.id}/content/media-sosial`
+                                      : mod.slug === 'ppid'
+                                        ? `/admin/network/${website.id}/content/dokumen-resmi`
                                       : mod.slug === 'layanan'
                                         ? `/admin/network/${website.id}/content/layanan`
                               : `/admin/network/${website.id}/content/${mod.slug}`

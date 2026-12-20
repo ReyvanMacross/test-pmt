@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, Clock3, Mail, MapPin, Phone, ShieldCheck } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Clock3, Mail, MapPin, Music2, Phone, ShieldCheck } from 'lucide-react'
 
 function FacebookMark() {
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4"><path d="M13.5 21v-7.2h2.4l.4-2.8h-2.8V9.2c0-.8.3-1.4 1.4-1.4h1.5V5.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4V11H7.7v2.8h2.5V21h3.3Z"/></svg>
@@ -11,6 +11,10 @@ function InstagramMark() {
 
 function YoutubeMark() {
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.6 3.6 12 3.6 12 3.6s-7.6 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.8.5 9.4.5 9.4.5s7.6 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>
+}
+
+function TikTokMark() {
+  return <Music2 aria-hidden="true" className="h-4 w-4"/>
 }
 
 function cleanPhone(value) {
@@ -88,10 +92,12 @@ export default function ContactPage({ portal }) {
   const mapEmbed = getMapEmbed(profile)
   const directionsHref = getDirectionsHref(profile)
   const serviceEnabled = moduleVisibility.layanan !== false
-  const instagram = socialHref(profile?.instagram_username, 'instagram.com')
-  const facebook = socialHref(profile?.facebook_page_name, 'facebook.com')
-  const youtube = socialHref(profile?.youtube_channel_url, 'youtube.com')
-  const hasSocial = instagram || facebook || youtube
+  const socialEnabled = moduleVisibility['media-sosial'] !== false
+  const instagram = socialEnabled ? socialHref(profile?.instagram_username, 'instagram.com') : ''
+  const facebook = socialEnabled ? socialHref(profile?.facebook_page_name, 'facebook.com') : ''
+  const youtube = socialEnabled ? socialHref(profile?.youtube_channel_url, 'youtube.com') : ''
+  const tiktok = socialEnabled ? socialHref(profile?.tiktok_url, 'www.tiktok.com') : ''
+  const hasSocial = instagram || facebook || youtube || tiktok
 
   return <>
     <main className="mx-auto w-full max-w-[1240px] space-y-7 px-4 py-8 sm:px-6 sm:py-10 lg:space-y-8 lg:px-8 lg:py-12">
@@ -108,7 +114,7 @@ export default function ContactPage({ portal }) {
           <div className="space-y-1.5">{officePhone ? <p><strong className="text-slate-700">Telepon Kantor:</strong> <a href={`tel:${cleanPhone(officePhone)}`} className="break-words hover:text-teal-700">{officePhone}</a></p> : <p>Telepon kantor belum ditambahkan.</p>}{whatsapp && <p><strong className="text-slate-700">WhatsApp:</strong> {whatsappLink ? <a href={whatsappLink} target="_blank" rel="noreferrer" className="break-words hover:text-teal-700">{whatsapp}</a> : whatsapp}</p>}</div>
         </ContactCard>
 
-        <ContactCard icon={Mail} tone="bg-violet-50 text-violet-600" title="Email & Media Sosial" footer={hasSocial ? <div className="flex flex-wrap items-center gap-2">{instagram && <a href={instagram} target="_blank" rel="noreferrer" aria-label="Instagram resmi" className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-500 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-700"><InstagramMark/></a>}{facebook && <a href={facebook} target="_blank" rel="noreferrer" aria-label="Facebook resmi" className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-500 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-700"><FacebookMark/></a>}{youtube && <a href={youtube} target="_blank" rel="noreferrer" aria-label="YouTube resmi" className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-500 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-700"><YoutubeMark/></a>}</div> : <span className="text-[11px] text-slate-400">Media sosial belum ditambahkan.</span>}>
+        <ContactCard icon={Mail} tone="bg-violet-50 text-violet-600" title="Email & Media Sosial" footer={hasSocial ? <div className="flex flex-wrap items-center gap-2">{instagram && <a href={instagram} target="_blank" rel="noreferrer" aria-label="Instagram resmi" className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-500 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-700"><InstagramMark/></a>}{facebook && <a href={facebook} target="_blank" rel="noreferrer" aria-label="Facebook resmi" className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-500 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-700"><FacebookMark/></a>}{tiktok && <a href={tiktok} target="_blank" rel="noreferrer" aria-label="TikTok resmi" className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-500 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-700"><TikTokMark/></a>}{youtube && <a href={youtube} target="_blank" rel="noreferrer" aria-label="YouTube resmi" className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-500 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-700"><YoutubeMark/></a>}</div> : <span className="text-[11px] text-slate-400">Media sosial belum ditambahkan.</span>}>
           {email ? <a href={`mailto:${email}`} className="break-all font-mono text-[11px] text-slate-600 hover:text-teal-700">{email}</a> : <p>Email resmi belum ditambahkan.</p>}
         </ContactCard>
       </section>

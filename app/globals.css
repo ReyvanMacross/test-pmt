@@ -322,3 +322,64 @@ body .fixed.top-20.right-4 > :where(div, p) p:last-child {
 .rich-content li + li { margin-top: 0.25em; }
 .rich-content blockquote { border-left: 3px solid #cbd5e1; padding-left: 1rem; color: #475569; }
 .rich-content a { color: #0369a1; text-decoration: underline; text-underline-offset: 2px; }
+
+.instagram-auto-card {
+  flex: 0 0 clamp(328px, 88vw, 380px);
+  width: clamp(328px, 88vw, 380px);
+  max-width: 380px;
+  min-width: 0;
+  box-sizing: border-box;
+  height: max-content;
+  scroll-snap-align: start;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 8%);
+  animation: none !important;
+}
+
+.instagram-auto-card > .instagram-media,
+.instagram-auto-card iframe.instagram-media {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+}
+
+.instagram-embed-fallback {
+  display: flex !important;
+  min-height: 420px;
+  width: 100% !important;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  border-radius: 0.75rem;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none !important;
+}
+
+.instagram-embed-fallback:hover {
+  background: #f1f5f9;
+  color: #0f766e;
+}
+
+@media (max-width: 1279px) {
+  .instagram-auto-card:only-child {
+    margin-inline: auto;
+  }
+}
+
+@media (min-width: 1280px) {
+  .instagram-auto-card { flex-basis: auto; width: 100%; max-width: none; }
+}
