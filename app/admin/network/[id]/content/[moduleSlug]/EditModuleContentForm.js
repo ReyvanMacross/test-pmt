@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { saveModuleContentAction } from '../actions'
 import { PNS_RANK_OPTIONS } from '@/lib/pns-ranks'
+import { getTenantPublicUrl } from '@/lib/tenant-url'
 
 function formatBytes(bytes, decimals = 1) {
   if (!bytes || bytes === 0) return '0 B'
@@ -41,8 +42,8 @@ export default function EditModuleContentForm({ website, moduleMeta, initialCont
     switch (moduleMeta.slug) {
       case 'struktur-organisasi':
         return {
-          sectionTitle: 'Informasi & Bagan Struktur Organisasi',
-          sectionDesc: 'Pengaturan naskah dan unggah berkas gambar bagan struktur organisasi instansi',
+          sectionTitle: 'Bagan Struktur Organisasi',
+          sectionDesc: 'Atur judul dan unggah gambar bagan struktur organisasi instansi.',
           uploadLabel: 'Gambar Bagan Struktur Organisasi',
           uploadHint: 'Unggah File Gambar Bagan (PNG, JPG, WEBP - Maks. 5MB)',
           accept: 'image/png, image/jpeg, image/jpg, image/webp',
@@ -157,8 +158,6 @@ export default function EditModuleContentForm({ website, moduleMeta, initialCont
   const [externalPortalUrl, setExternalPortalUrl] = useState(initialContent.metadata?.external_url || '')
   const [pangkatGolongan, setPangkatGolongan] = useState(initialContent.metadata?.pangkat_golongan || '')
   const [leadershipQuote, setLeadershipQuote] = useState(initialLeadershipQuote)
-  const [organizationMode, setOrganizationMode] = useState(initialContent.metadata?.organization_mode === 'builder' ? 'builder' : 'image')
-  const [organizationRows, setOrganizationRows] = useState(() => Array.isArray(initialContent.metadata?.organization_chart) ? initialContent.metadata.organization_chart : [])
   const [bodyHtml, setBodyHtml] = useState(initialBody)
   const [selectedFile, setSelectedFile] = useState(null)
   const [filePreview, setFilePreview] = useState(existingAttachment?.url || null)
@@ -281,8 +280,6 @@ export default function EditModuleContentForm({ website, moduleMeta, initialCont
     setPangkatGolongan(initialContent.metadata?.pangkat_golongan || '')
     setLeadershipQuote(initialContent.metadata?.sambutan_quote || '')
     if (quoteEditorRef.current) quoteEditorRef.current.innerHTML = initialContent.metadata?.sambutan_quote || ''
-    setOrganizationMode(initialContent.metadata?.organization_mode === 'builder' ? 'builder' : 'image')
-    setOrganizationRows(Array.isArray(initialContent.metadata?.organization_chart) ? initialContent.metadata.organization_chart : [])
     setBodyHtml(initialBody)
     if (editorRef.current) {
       editorRef.current.innerHTML = initialBody
@@ -309,24 +306,10 @@ export default function EditModuleContentForm({ website, moduleMeta, initialCont
         fd.set('judul_sambutan', leadershipHeadline)
         fd.set('sambutan_quote', quoteEditorRef.current ? quoteEditorRef.current.innerHTML : leadershipQuote)
       }
-      if (moduleMeta.slug === 'struktur-organisasi') {
-        const rows = organizationRows.map((row) => ({
-          jabatan: String(row.jabatan || '').trim(),
-          nama: String(row.nama || '').trim(),
-          level: Math.min(4, Math.max(1, Number(row.level) || 1)),
-        })).filter((row) => row.jabatan)
-        if (organizationMode === 'builder' && !rows.length) {
-          showToast('error', 'Tambahkan setidaknya satu jabatan pada bagan organisasi.')
-          setSaving(false)
-          return
-        }
-        fd.set('organization_mode', organizationMode)
-        fd.set('organization_chart', JSON.stringify(rows))
-      }
       const currentHtml = moduleMeta.slug === 'profil-pimpinan'
         ? bodyHtml
         : editorRef.current ? editorRef.current.innerHTML : bodyHtml
-      fd.set('body', currentHtml)
+      fd.set('body', moduleMeta.slug === 'struktur-organisasi' ? '' : currentHtml)
 
       if (selectedFile) {
         fd.set('file', selectedFile)
@@ -367,7 +350,7 @@ export default function EditModuleContentForm({ website, moduleMeta, initialCont
     (!isRemovedFile && existingAttachment && (existingAttachment.type?.startsWith('image/') || existingAttachment.url?.match(/\.(png|jpg|jpeg|webp|gif|svg)$/i)))
   )
 
-  const domainUrl = `/${website.subdomain || ''}`
+  const domainUrl = getTenantPublicUrl(website.subdomain)
 
   return (
     <div className="w-full space-y-6">
@@ -493,22 +476,10 @@ export default function EditModuleContentForm({ website, moduleMeta, initialCont
             <label className="mb-2 block text-sm font-semibold text-slate-700" htmlFor="ppid-external-url">Tautan Portal PPID Utama Kota Bandung</label>
             <input id="ppid-external-url" type="url" maxLength={2000} value={externalPortalUrl} onChange={(event) => setExternalPortalUrl(event.target.value)} placeholder="https://ppid.bandung.go.id/" className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/15"/>
             <p className="mt-1.5 text-xs text-slate-500">Jika diisi, tautan ini ditampilkan sebagai tombol menuju portal eksternal pada halaman dokumen publik.</p>
-          </div>}
-
-          {moduleMeta.slug === 'struktur-organisasi' && <section className="space-y-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5">
-            <div><h3 className="text-sm font-bold text-slate-800">Tampilan Struktur Organisasi</h3><p className="mt-1 text-xs text-slate-500">Pilih unggah bagan yang sudah jadi atau susun bagan dari daftar jabatan.</p></div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {[['image', 'Unggah gambar bagan', 'Pakai gambar struktur organisasi yang sudah tersedia.'], ['builder', 'Susun dengan editor', 'Tambah jabatan baris demi baris dan tentukan tingkatnya.']].map(([value, label, hint]) => <label key={value} className={`flex cursor-pointer gap-3 rounded-xl border p-4 transition ${organizationMode === value ? 'border-blue-400 bg-blue-50 ring-1 ring-blue-200' : 'border-slate-200 bg-white hover:border-slate-300'}`}><input type="radio" name="organizationModeChoice" value={value} checked={organizationMode === value} onChange={() => { setOrganizationMode(value); if (value === 'builder' && !organizationRows.length) setOrganizationRows([{ jabatan: '', nama: '', level: 1 }]) }} className="mt-1 accent-blue-600"/><span><span className="block text-sm font-semibold text-slate-800">{label}</span><span className="mt-1 block text-xs leading-relaxed text-slate-500">{hint}</span></span></label>)}
-            </div>
-            {organizationMode === 'builder' && <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-slate-600">Setiap baris menjadi satu kotak jabatan. Tingkat mengatur urutan hierarki dari atas.</p><button type="button" onClick={() => setOrganizationRows((rows) => [...rows, { jabatan: '', nama: '', level: 1 }])} className="rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-50">+ Tambah Jabatan</button></div>
-              {(organizationRows.length ? organizationRows : [{ jabatan: '', nama: '', level: 1 }]).map((row, index) => <div key={index} className="grid gap-3 rounded-xl border border-slate-200 bg-white p-3 sm:grid-cols-[auto_1.4fr_1fr_150px_auto] sm:items-end"><span className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-xs font-bold text-teal-700">{String(index + 1).padStart(2, '0')}</span><label className="text-xs font-semibold text-slate-600">Jabatan<input className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600" placeholder="Contoh: Camat" value={row.jabatan || ''} onChange={(e) => setOrganizationRows((rows) => rows.map((entry, itemIndex) => itemIndex === index ? { ...entry, jabatan: e.target.value } : entry))}/></label><label className="text-xs font-semibold text-slate-600">Nama pejabat (opsional)<input className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600" placeholder="Nama pejabat" value={row.nama || ''} onChange={(e) => setOrganizationRows((rows) => rows.map((entry, itemIndex) => itemIndex === index ? { ...entry, nama: e.target.value } : entry))}/></label><label className="text-xs font-semibold text-slate-600">Tingkat bagan<select className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600" value={row.level || 1} onChange={(e) => setOrganizationRows((rows) => rows.map((entry, itemIndex) => itemIndex === index ? { ...entry, level: Number(e.target.value) } : entry))}>{[1,2,3,4].map((level) => <option key={level} value={level}>Tingkat {level}</option>)}</select></label><button type="button" onClick={() => setOrganizationRows((rows) => rows.length > 1 ? rows.filter((_, itemIndex) => itemIndex !== index) : [{ jabatan: '', nama: '', level: 1 }])} className="rounded-lg px-2 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50">Hapus</button></div>)}
-              <div className="rounded-xl border border-dashed border-slate-300 bg-white p-4"><p className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">Pratinjau Susunan</p><div className="space-y-3">{[1,2,3,4].map((level) => { const rows = organizationRows.filter((row) => Number(row.level || 1) === level && row.jabatan?.trim()); return rows.length ? <div key={level} className="flex flex-wrap justify-center gap-2">{rows.map((row, index) => <div key={`${row.jabatan}-${index}`} className="min-w-36 rounded-lg border border-teal-200 bg-teal-50 px-4 py-2 text-center"><span className="block text-xs font-bold text-slate-800">{row.jabatan}</span>{row.nama && <span className="mt-1 block text-[11px] text-slate-600">{row.nama}</span>}</div>)}</div> : null })}</div></div>
-            </div>}
-          </section>}
+          </div>
 
           {/* 2. Upload Berkas / Gambar Dropzone */}
-          {(moduleMeta.slug !== 'struktur-organisasi' || organizationMode === 'image') && <div className="space-y-2">
+          <div className="space-y-2">
             <label className="text-sm font-semibold text-slate-700 block">
               {moduleConfig.uploadLabel}
             </label>
@@ -600,7 +571,7 @@ export default function EditModuleContentForm({ website, moduleMeta, initialCont
                 </div>
               </div>
             )}
-          </div>}
+          </div>
 
           {moduleMeta.slug === 'profil-pimpinan' && <div className="space-y-2">
             <label className="block text-sm font-semibold text-slate-700" htmlFor="judul_sambutan">Judul Utama Sambutan Pimpinan</label>
@@ -624,7 +595,7 @@ export default function EditModuleContentForm({ website, moduleMeta, initialCont
           </div>}
 
           {/* 3. Isi Konten dengan Toolbar */}
-          <div className="space-y-2">
+          {moduleMeta.slug !== 'struktur-organisasi' && <div className="space-y-2">
             <label className="text-sm font-semibold text-slate-700 block" htmlFor="editorArea">
               {moduleMeta.slug === 'profil-pimpinan' ? 'Deskripsi / Teks Sambutan Tambahan' : 'Isi Konten'}
             </label>
@@ -748,7 +719,7 @@ export default function EditModuleContentForm({ website, moduleMeta, initialCont
                 }}
               />
             </div>}
-          </div>
+          </div>}
 
           {/* 4. Action Buttons */}
           <div className="flex items-center justify-end gap-3 pt-6 border-t border-slate-100">

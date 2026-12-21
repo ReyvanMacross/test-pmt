@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, ExternalLink, Save, X } from 'lucide-react'
 import { updateNewsLinkAction } from '../../actions'
+import { getTenantPublicUrl } from '@/lib/tenant-url'
 
 export default function EditNewsForm({ website, news }) {
   const router = useRouter()
@@ -76,7 +77,7 @@ export default function EditNewsForm({ website, news }) {
       {toast && <div role="status" className={`fixed right-5 top-5 z-[100] flex max-w-sm items-start gap-3 rounded-xl border px-4 py-3 text-sm shadow-xl ${toast.type === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-rose-200 bg-rose-50 text-rose-800'}`}><strong>{toast.type === 'success' ? 'Berhasil' : 'Gagal'}</strong><span>{toast.message}</span><button type="button" aria-label="Tutup notifikasi" onClick={() => setToast(null)}><X className="h-4 w-4" /></button></div>}
 
       <section className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
-        <div><h1 className="text-2xl font-bold tracking-tight text-slate-900">Edit Berita</h1><p className="mt-1 text-sm text-slate-500">{website.name} — <Link href={`/${website.subdomain}`} target="_blank" className="inline-flex items-center gap-1 text-blue-600 hover:underline">/{website.subdomain}<ExternalLink className="h-3 w-3" /></Link></p></div>
+        <div><h1 className="text-2xl font-bold tracking-tight text-slate-900">Edit Berita</h1><p className="mt-1 text-sm text-slate-500">{website.name} — <Link href={getTenantPublicUrl(website.subdomain)} target="_blank" className="inline-flex items-center gap-1 text-blue-600 hover:underline">{getTenantPublicUrl(website.subdomain).replace(/^https?:\/\//, '')}<ExternalLink className="h-3 w-3" /></Link></p></div>
         <Link href={`/admin/network/${website.id}/content/berita`} className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"><ArrowLeft className="h-4 w-4" />Kembali</Link>
       </section>
 

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { getTenantPublicUrl } from '@/lib/tenant-url'
 
 const roleLabels = {
   'admin-dinas': 'Dinas / OPD',
@@ -48,7 +49,7 @@ export default function RoleDashboard({ user, website, filledModules, totalModul
             <Link href={`/admin/network/${website.id}/content`} className="group rounded-xl border border-slate-200 bg-slate-50 p-4 hover:border-blue-300 hover:bg-blue-50/40">
               <span className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-blue-100 text-blue-700">✎</span><strong className="block text-sm text-slate-900 group-hover:text-blue-700">Kelola Konten</strong><p className="mt-1 text-xs leading-relaxed text-slate-500">Lengkapi profil, layanan, berita, dan informasi publik.</p><span className="mt-3 block text-xs font-semibold text-blue-700">Buka kelola konten →</span>
             </Link>
-            <a href={`/${website.subdomain}`} target="_blank" rel="noreferrer" className="group rounded-xl border border-slate-200 bg-slate-50 p-4 hover:border-blue-300 hover:bg-blue-50/40">
+            <a href={getTenantPublicUrl(website.subdomain)} target="_blank" rel="noreferrer" className="group rounded-xl border border-slate-200 bg-slate-50 p-4 hover:border-blue-300 hover:bg-blue-50/40">
               <span className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-sky-100 text-sky-700">↗</span><strong className="block text-sm text-slate-900 group-hover:text-blue-700">Pratinjau Website</strong><p className="mt-1 text-xs leading-relaxed text-slate-500">Lihat tampilan portal publik {website.name}.</p><span className="mt-3 block text-xs font-semibold text-blue-700">Kunjungi portal →</span>
             </a>
             <Link href="/admin/activities" className="group rounded-xl border border-slate-200 bg-slate-50 p-4 hover:border-blue-300 hover:bg-blue-50/40">
@@ -58,7 +59,7 @@ export default function RoleDashboard({ user, website, filledModules, totalModul
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between"><div><h2 className="font-bold text-slate-900">Informasi Sesi Login</h2><p className="mt-1 text-xs text-slate-500">Detail akun dan website yang ditugaskan.</p></div><span className="rounded-md bg-blue-50 px-2 py-1 text-[10px] font-semibold text-blue-700">{user.role}</span></div>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2"><div><span className="text-[10px] font-semibold uppercase text-slate-400">Nama Pengguna</span><p className="mt-1 text-sm font-semibold text-slate-900">{user.name}</p></div><div><span className="text-[10px] font-semibold uppercase text-slate-400">Email Resmi</span><p className="mt-1 break-all text-sm font-semibold text-slate-900">{user.email}</p></div><div><span className="text-[10px] font-semibold uppercase text-slate-400">Instansi</span><p className="mt-1 text-sm font-semibold text-slate-900">{user.instansi || website.name}</p></div><div><span className="text-[10px] font-semibold uppercase text-slate-400">Website Ditugaskan</span><p className="mt-1 text-sm font-semibold text-slate-900">{website.name} <span className="text-slate-500">(/{website.subdomain})</span></p></div></div>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2"><div><span className="text-[10px] font-semibold uppercase text-slate-400">Nama Pengguna</span><p className="mt-1 text-sm font-semibold text-slate-900">{user.name}</p></div><div><span className="text-[10px] font-semibold uppercase text-slate-400">Email Resmi</span><p className="mt-1 break-all text-sm font-semibold text-slate-900">{user.email}</p></div><div><span className="text-[10px] font-semibold uppercase text-slate-400">Instansi</span><p className="mt-1 text-sm font-semibold text-slate-900">{user.instansi || website.name}</p></div><div><span className="text-[10px] font-semibold uppercase text-slate-400">Website Ditugaskan</span><p className="mt-1 break-all text-sm font-semibold text-slate-900">{getTenantPublicUrl(website.subdomain).replace(/^https?:\/\//, '')}</p></div></div>
         </div>
       </div>
       <aside className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">

@@ -60,7 +60,7 @@ function createDiagramSvg(chart, title) {
 
 export default function OrganizationStructureViewer({ content = {}, headerTitle = '', subtitle = '' }) {
   const [isExpanded, setIsExpanded] = useState(false)
-  const mode = content.metadata?.organization_mode || 'image'
+  const mode = 'image'
   const chart = Array.isArray(content.metadata?.organization_chart) ? content.metadata.organization_chart : []
   const image = Array.isArray(content.images) ? content.images[0] : null
   const imageUrl = image?.url || image?.path || ''
@@ -114,7 +114,7 @@ export default function OrganizationStructureViewer({ content = {}, headerTitle 
   return <>
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
-        <div className="flex min-w-0 items-center gap-3"><UsersRound className="h-6 w-6 shrink-0 text-teal-700"/><div className="min-w-0"><h3 className="font-extrabold text-slate-900">{headerTitle || title}</h3><p className="mt-1 text-xs leading-relaxed text-slate-500">{subtitle || 'Bagan hierarki pembagian tugas aparatur wilayah.'}</p></div></div>
+        <div className="flex min-w-0 items-center gap-3"><UsersRound className="h-6 w-6 shrink-0 text-teal-700"/><div className="min-w-0"><h3 className="font-extrabold text-slate-900">{headerTitle || title}</h3>{subtitle && <p className="mt-1 text-xs leading-relaxed text-slate-500">{subtitle}</p>}</div></div>
         <div className="ml-auto flex shrink-0 flex-wrap justify-end gap-2">
         {(hasDiagram || imageUrl) && <button type="button" onClick={handleDownload} className="inline-flex items-center gap-2 rounded-lg border border-teal-200 bg-teal-50 px-3.5 py-2 text-xs font-bold text-teal-800 transition hover:bg-teal-100"><Download className="h-4 w-4"/>Unduh Gambar</button>}
         <button type="button" onClick={() => setIsExpanded(true)} className="inline-flex items-center gap-2 rounded-lg bg-teal-700 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-teal-800"><Maximize2 className="h-4 w-4"/>Lihat Penuh</button>

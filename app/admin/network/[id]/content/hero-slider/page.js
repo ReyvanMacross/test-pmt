@@ -5,6 +5,7 @@ import { query } from '@/lib/db'
 import { canManageWebsite } from '@/lib/website-access'
 import HeroSliderManager from './HeroSliderManager'
 import { HERO_PAGE_OPTIONS } from '@/lib/hero-pages'
+import { getTenantPublicUrl } from '@/lib/tenant-url'
 
 export const metadata = { title: 'Kelola Hero Slider' }
 
@@ -51,7 +52,7 @@ export default async function HeroSliderPage({ params }) {
 
   return <div className="mx-auto flex w-full max-w-7xl flex-col space-y-6">
     <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div><p className="text-xs text-slate-500">Kelola Konten Website / Hero Slider</p><h1 className="mt-1 text-2xl font-extrabold text-slate-900">Hero Slider (Banner Utama)</h1><a href={`/${website.subdomain}`} target="_blank" rel="noreferrer" className="mt-1 inline-flex text-sm font-medium text-blue-700 hover:underline">{website.name} · /{website.subdomain}</a></div>
+      <div><p className="text-xs text-slate-500">Kelola Konten Website / Hero Slider</p><h1 className="mt-1 text-2xl font-extrabold text-slate-900">Hero Slider (Banner Utama)</h1><a href={getTenantPublicUrl(website.subdomain)} target="_blank" rel="noreferrer" className="mt-1 inline-flex text-sm font-medium text-blue-700 hover:underline">{website.name} · {getTenantPublicUrl(website.subdomain).replace(/^https?:\/\//, '')}</a></div>
       <Link href={`/admin/network/${website.id}/content`} className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">← Kembali</Link>
     </header>
     <HeroSliderManager websiteId={website.id} slides={slides} pageOptions={HERO_PAGE_OPTIONS} pageHeroSettings={pageHeroSettings}/>

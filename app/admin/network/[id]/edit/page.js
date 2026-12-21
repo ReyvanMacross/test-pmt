@@ -6,6 +6,7 @@ import { getCurrentAdminAccess } from '@/lib/admin-access'
 import { query } from '@/lib/db'
 import EditWebsiteForm from './EditWebsiteForm'
 import DeleteWebsiteButton from './DeleteWebsiteButton'
+import { getTenantPublicUrl } from '@/lib/tenant-url'
 
 export async function generateMetadata({ params }) {
   const { id } = await params
@@ -76,7 +77,7 @@ export default async function EditWebsitePage({ params }) {
             <span className="font-semibold text-blue-600">{website.name}</span>
             <span className="mx-2 text-slate-300">—</span>
             <span className="font-mono text-xs text-slate-400">
-              /{website.subdomain}
+              {getTenantPublicUrl(website.subdomain).replace(/^https?:\/\//, '')}
             </span>
           </p>
         </div>
@@ -141,7 +142,7 @@ export default async function EditWebsitePage({ params }) {
               <div className="flex items-center justify-between">
                 <span className="text-xs text-slate-500">URL</span>
                 <a
-                  href={`/${website.subdomain}`}
+                  href={getTenantPublicUrl(website.subdomain)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-xs font-mono text-blue-600 hover:underline"
@@ -190,7 +191,7 @@ export default async function EditWebsitePage({ params }) {
                 </svg>
               </Link>
               <a
-                href={`/${website.subdomain}`}
+                href={getTenantPublicUrl(website.subdomain)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-between w-full px-4 py-3 rounded-xl border border-slate-200 hover:bg-slate-50 hover:border-slate-300 text-sm font-semibold text-slate-700 transition-all group"

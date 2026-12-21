@@ -4,6 +4,7 @@ import { useState, useRef } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { saveProfileContentAction } from './actions'
+import { getTenantPublicUrl } from '@/lib/tenant-url'
 
 function parseList(value) {
   if (Array.isArray(value)) return value
@@ -182,7 +183,7 @@ export default function EditProfileForm({ website, initialProfile = {}, initialK
     showToast('success', 'Formulir dikembalikan ke data tersimpan sebelumnya.')
   }
 
-  const domainUrl = `/${website.subdomain || ''}`
+  const domainUrl = getTenantPublicUrl(website.subdomain)
 
   return (
     <div className="w-full space-y-6">
@@ -237,7 +238,7 @@ export default function EditProfileForm({ website, initialProfile = {}, initialK
               rel="noopener noreferrer"
               target="_blank"
             >
-              <span>/{website.subdomain}</span>
+              <span>{getTenantPublicUrl(website.subdomain).replace(/^https?:\/\//, '')}</span>
               <svg className="w-3.5 h-3.5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
               </svg>

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { deleteWebsiteAction } from './actions'
 import ConfirmModal from '@/app/admin/_components/ConfirmModal'
+import { getTenantPublicUrl } from '@/lib/tenant-url'
 
 export default function WebsiteTable({ websites }) {
   const router = useRouter()
@@ -245,7 +246,7 @@ export default function WebsiteTable({ websites }) {
                     {/* Slug / Subdomain */}
                     <td className="py-4 px-6 whitespace-nowrap">
                       <span className="inline-flex items-center px-2.5 py-1 rounded-md font-mono text-xs font-medium text-slate-700 bg-slate-100 border border-slate-200 whitespace-nowrap select-all">
-                        /{ws.subdomain}
+                        {getTenantPublicUrl(ws.subdomain).replace(/^https?:\/\//, '')}
                       </span>
                     </td>
 
@@ -272,7 +273,7 @@ export default function WebsiteTable({ websites }) {
                       <div className="grid grid-cols-2 gap-1.5 w-fit min-w-[140px]">
                         {/* Lihat */}
                         <a
-                          href={`/${ws.subdomain}`}
+                          href={getTenantPublicUrl(ws.subdomain)}
                           target="_blank"
                           rel="noreferrer"
                           className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition-all duration-150 shadow-xs hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 text-center justify-center inline-flex items-center"

@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation'
 import { ArrowLeft, ExternalLink, Newspaper, Plus, Search, Trash2, Pencil, X, Send } from 'lucide-react'
 import ConfirmModal from '@/app/admin/_components/ConfirmModal'
 import { createNewsArticleAction, createNewsLinkAction, deleteNewsLinkAction } from './actions'
+import { getTenantPublicUrl } from '@/lib/tenant-url'
 
 const PER_PAGE = 8
 
@@ -129,7 +130,7 @@ export default function NewsManagementClient({ website, initialNews }) {
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">Kelola Berita</h1>
           <p className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-slate-500">
             <span>{website.name}</span><span>—</span>
-            <Link className="inline-flex items-center gap-1 text-blue-600 hover:underline" href={`/${website.subdomain}`} target="_blank">/{website.subdomain}<ExternalLink className="h-3 w-3" /></Link>
+            <Link className="inline-flex items-center gap-1 text-blue-600 hover:underline" href={getTenantPublicUrl(website.subdomain)} target="_blank">{getTenantPublicUrl(website.subdomain).replace(/^https?:\/\//, '')}<ExternalLink className="h-3 w-3" /></Link>
           </p>
         </div>
         <Link href={`/admin/network/${website.id}/content`} className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"><ArrowLeft className="h-4 w-4" />Kembali</Link>

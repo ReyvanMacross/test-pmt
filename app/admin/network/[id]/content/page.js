@@ -5,6 +5,7 @@ import { query } from '@/lib/db'
 import ContentModulesClient from './ContentModulesClient'
 import { canManageWebsite } from '@/lib/website-access'
 import { CONTENT_MODULES } from '@/lib/content-modules'
+import { getTenantPublicUrl } from '@/lib/tenant-url'
 
 export async function generateMetadata({ params }) {
   const { id } = await params
@@ -173,7 +174,7 @@ export default async function ContentManagementPage({ params }) {
   }
 
   const templateLabel = website.template_name || 'Template Kecamatan'
-  const domainUrl = `/${website.subdomain}`
+  const domainUrl = getTenantPublicUrl(website.subdomain)
 
   const contentVersion = JSON.stringify({
     content: Object.entries(existingContentsMap).map(([slug, item]) => [slug, item.has_content, item.title, item.body]),
@@ -204,7 +205,7 @@ export default async function ContentManagementPage({ params }) {
               rel="noreferrer"
               className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-700 hover:underline font-medium"
             >
-              <span>/{website.subdomain}</span>
+              <span>{getTenantPublicUrl(website.subdomain).replace(/^https?:\/\//, '')}</span>
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
               </svg>
@@ -223,7 +224,7 @@ export default async function ContentManagementPage({ params }) {
             Kembali ke Jaringan
           </Link>}
           <a
-            href={`/${website.subdomain}`}
+            href={getTenantPublicUrl(website.subdomain)}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-sm font-medium transition-all shadow-sm cursor-pointer"

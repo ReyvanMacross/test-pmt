@@ -6,6 +6,7 @@ import { query } from '@/lib/db'
 import AnnouncementForm from '../../AnnouncementForm'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
+import { getTenantPublicUrl } from '@/lib/tenant-url'
 
 export async function generateMetadata({ params }) {
   const { announcementId } = await params
@@ -28,7 +29,7 @@ export default async function EditAnnouncementPage({ params }) {
   if (!announcement) notFound()
 
   return <div className="w-full space-y-6">
-    <section className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6"><div><h1 className="text-2xl font-bold tracking-tight text-slate-900">Edit Pengumuman</h1><p className="mt-1 text-sm text-slate-500">{website.name} <span className="px-1">—</span><Link href={`/${website.subdomain}`} target="_blank" className="text-blue-600 hover:underline">/{website.subdomain}</Link></p></div><Link href={`/admin/network/${website.id}/content/pengumuman`} className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"><ArrowLeft className="h-4 w-4"/>Kembali</Link></section>
+    <section className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6"><div><h1 className="text-2xl font-bold tracking-tight text-slate-900">Edit Pengumuman</h1><p className="mt-1 text-sm text-slate-500">{website.name} <span className="px-1">—</span><Link href={getTenantPublicUrl(website.subdomain)} target="_blank" className="text-blue-600 hover:underline">{getTenantPublicUrl(website.subdomain).replace(/^https?:\/\//, '')}</Link></p></div><Link href={`/admin/network/${website.id}/content/pengumuman`} className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"><ArrowLeft className="h-4 w-4"/>Kembali</Link></section>
     <AnnouncementForm website={website} initialAnnouncement={announcement}/>
   </div>
 }

@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect } from 'react'
 import Link from 'next/link'
 import { CONTENT_MODULES } from '@/lib/content-modules'
 import { saveModuleContentAction, setWebsiteModuleVisibilityAction } from './actions'
+import { getTenantPublicUrl } from '@/lib/tenant-url'
 
 const DOCUMENT_MODULE_SLUGS = new Set([
   'ppid', 'ppid-utama', 'daftar-informasi-publik', 'daftar-informasi-dikecualikan',
@@ -604,7 +605,7 @@ export default function ContentModulesClient({ website, existingContents = {}, i
                   className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm text-slate-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all resize-y"
                 />
                 <p className="text-[11px] text-slate-400 mt-1">
-                  Konten ini akan dipublikasikan pada halaman publik /{website.subdomain}.
+                  Konten ini akan dipublikasikan pada {getTenantPublicUrl(website.subdomain).replace(/^https?:\/\//, '')}.
                 </p>
               </div>
 

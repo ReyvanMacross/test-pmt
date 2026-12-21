@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation'
 import { ArrowLeft, Camera, FolderOpen, Plus, Search, Trash2, X } from 'lucide-react'
 import ConfirmModal from '@/app/admin/_components/ConfirmModal'
 import { createGalleryAlbumAction, deleteGalleryAlbumAction } from './actions'
+import { getTenantPublicUrl } from '@/lib/tenant-url'
 
 const PER_PAGE = 8
 
@@ -88,7 +89,7 @@ export default function GalleryAlbumsClient({ website, initialAlbums }) {
       {toast && <div role="status" className={`fixed right-5 top-5 z-[100] flex max-w-sm items-start gap-3 rounded-xl border px-4 py-3 text-sm shadow-xl ${toast.type === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-rose-200 bg-rose-50 text-rose-800'}`}><strong>{toast.type === 'success' ? 'Berhasil' : 'Gagal'}</strong><span>{toast.message}</span><button type="button" aria-label="Tutup notifikasi" onClick={() => setToast(null)}><X className="h-4 w-4" /></button></div>}
 
       <section className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
-        <div><h1 className="text-2xl font-bold tracking-tight text-slate-900">Kelola Galeri Gambar</h1><p className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-slate-500"><span>{website.name}</span><span>—</span><Link href={`/${website.subdomain}`} target="_blank" className="text-blue-600 hover:underline">/{website.subdomain}</Link></p></div>
+        <div><h1 className="text-2xl font-bold tracking-tight text-slate-900">Kelola Galeri Gambar</h1><p className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-slate-500"><span>{website.name}</span><span>—</span><Link href={getTenantPublicUrl(website.subdomain)} target="_blank" className="text-blue-600 hover:underline">{getTenantPublicUrl(website.subdomain).replace(/^https?:\/\//, '')}</Link></p></div>
         <Link href={`/admin/network/${website.id}/content`} className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"><ArrowLeft className="h-4 w-4" />Kembali</Link>
       </section>
 

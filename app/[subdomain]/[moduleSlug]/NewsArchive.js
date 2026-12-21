@@ -16,8 +16,8 @@ function NewsCard({ item, subdomain, featured = false }) {
   const href = item.body ? `/${subdomain}/berita/${item.id}` : item.url
   const external = !item.body && item.url
   return <article className={`group overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${featured ? 'grid lg:grid-cols-12' : 'flex flex-col'}`}>
-    <Link href={href || `/${subdomain}/berita/${item.id}`} target={external ? '_blank' : undefined} rel={external ? 'noreferrer' : undefined} className={featured ? 'relative block h-56 overflow-hidden bg-slate-900 sm:h-72 lg:col-span-7 lg:h-[320px]' : 'relative block h-48 overflow-hidden bg-slate-900'}>
-      {item.image ? <img src={item.image} alt={item.title} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" loading="lazy" referrerPolicy="no-referrer"/> : <div className="flex h-full min-h-48 items-center justify-center bg-gradient-to-br from-[#06141D] to-teal-900 text-teal-200"><Newspaper className="h-10 w-10"/></div>}
+    <Link href={href || `/${subdomain}/berita/${item.id}`} target={external ? '_blank' : undefined} rel={external ? 'noreferrer' : undefined} className={featured ? 'relative block min-h-56 overflow-hidden bg-slate-900 sm:min-h-72 lg:col-span-7 lg:min-h-[320px]' : 'relative block h-48 overflow-hidden bg-slate-900'}>
+      {item.image ? <img src={item.image} alt={item.title} className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" loading="lazy" referrerPolicy="no-referrer"/> : <div className="absolute inset-0 flex min-h-48 items-center justify-center bg-gradient-to-br from-[#06141D] to-teal-900 text-teal-200"><Newspaper className="h-10 w-10"/></div>}
       <span className="absolute left-4 top-4 rounded-full bg-[#06141D]/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-teal-200">{item.category || 'Kabar Wilayah'}</span>
     </Link>
     <div className={`flex flex-col justify-between gap-5 p-5 sm:p-7 ${featured ? 'lg:col-span-5' : 'flex-1'}`}>
