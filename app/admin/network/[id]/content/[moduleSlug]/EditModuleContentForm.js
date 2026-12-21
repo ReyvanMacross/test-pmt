@@ -476,7 +476,7 @@ export default function EditModuleContentForm({ website, moduleMeta, initialCont
             <label className="mb-2 block text-sm font-semibold text-slate-700" htmlFor="ppid-external-url">Tautan Portal PPID Utama Kota Bandung</label>
             <input id="ppid-external-url" type="url" maxLength={2000} value={externalPortalUrl} onChange={(event) => setExternalPortalUrl(event.target.value)} placeholder="https://ppid.bandung.go.id/" className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/15"/>
             <p className="mt-1.5 text-xs text-slate-500">Jika diisi, tautan ini ditampilkan sebagai tombol menuju portal eksternal pada halaman dokumen publik.</p>
-          </div>
+          </div>}
 
           {/* 2. Upload Berkas / Gambar Dropzone */}
           <div className="space-y-2">
